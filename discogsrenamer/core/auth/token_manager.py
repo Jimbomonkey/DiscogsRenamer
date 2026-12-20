@@ -2,7 +2,7 @@ import keyring
 import discogs_client
 from discogsrenamer.core.auth.auth_data_class import AuthenticationResult
 
-from discogsrenamer.core.constants import APP_NAME, TOKEN_KEY
+from discogsrenamer.core.constants import APP_NAME, APP_VERSION, TOKEN_KEY
 
 
 class TokenManager:
@@ -26,7 +26,9 @@ class TokenManager:
             return result(False, None, "No token provided")
 
         try:
-            client = discogs_client.Client("DiscogsRenamer/1.0", user_token=token)
+            client = discogs_client.Client(
+                f"{APP_NAME}/{APP_VERSION}", user_token=token
+            )
             user = client.identity()
             username = str(user.username)
             return result(
