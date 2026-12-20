@@ -1,9 +1,10 @@
-from PyQt6 import QtGui
+from PyQt6 import QtGui, QtCore
 
 from pytestqt.qtbot import QtBot
 
 from discogsrenamer.gui.toolbar import Toolbar
 from discogsrenamer.core.auth.auth_manager import AuthManager
+from discogsrenamer.gui.utils import resource_path
 
 import pytest
 
@@ -17,11 +18,21 @@ def test_set_user_authenticated_icon(qtbot: QtBot, auth_manager: AuthManager) ->
     toolbar = Toolbar(auth_manager)
     qtbot.addWidget(toolbar)
 
-    authenticated_icon = QtGui.QPixmap("gui/icons/user_authenticated.png").toImage()
-    unauthenticated_icon = QtGui.QPixmap("gui/icons/user_unauthenticated.png").toImage()
+    ICON_SIZE = QtCore.QSize(128, 128)
+
+    authenticated_icon = (
+        QtGui.QIcon(resource_path("discogsrenamer/gui/icons/user_authenticated.svg"))
+        .pixmap(ICON_SIZE)
+        .toImage()
+    )
+    unauthenticated_icon = (
+        QtGui.QIcon(resource_path("discogsrenamer/gui/icons/user_unauthenticated.svg"))
+        .pixmap(ICON_SIZE)
+        .toImage()
+    )
     test_user = "Test User"
 
-    current_icon = toolbar.authentication_action.icon().pixmap(48, 48).toImage()
+    current_icon = toolbar.authentication_action.icon().pixmap(ICON_SIZE).toImage()
     current_user = toolbar.user_name.text()
 
     # Initially, there should be no authenticated user
@@ -29,7 +40,7 @@ def test_set_user_authenticated_icon(qtbot: QtBot, auth_manager: AuthManager) ->
     assert current_user == ""
 
     toolbar.set_user_authenticated_icon(test_user)
-    current_icon = toolbar.authentication_action.icon().pixmap(48, 48).toImage()
+    current_icon = toolbar.authentication_action.icon().pixmap(ICON_SIZE).toImage()
     current_user = toolbar.user_name.text()
 
     # After setting a user, the authenticated icon should be set

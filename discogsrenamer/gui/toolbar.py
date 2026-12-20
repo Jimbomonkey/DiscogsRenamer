@@ -22,7 +22,7 @@ class Toolbar(QtWidgets.QToolBar):
         # Create an Authentication action
         self.authentication_action = QtGui.QAction(
             QtGui.QIcon(
-                resource_path("discogsrenamer/gui/icons/user_authenticated.svg")
+                resource_path("discogsrenamer/gui/icons/user_unauthenticated.svg")
             ),
             "Authenticate against your Discogs account",
             self,
