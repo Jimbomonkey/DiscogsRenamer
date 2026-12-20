@@ -3,6 +3,7 @@ from typing import Optional
 from PyQt6 import QtGui, QtWidgets
 
 from discogsrenamer.core.auth.auth_manager import AuthManager
+from discogsrenamer.gui.utils import resource_path
 
 
 class Toolbar(QtWidgets.QToolBar):
@@ -18,23 +19,25 @@ class Toolbar(QtWidgets.QToolBar):
         self._init_ui()
 
     def _init_ui(self) -> None:
-        # Create a New File action
+        # Create an Authentication action
         self.authentication_action = QtGui.QAction(
-            QtGui.QIcon("gui/icons/user_authenticated.png"),
+            QtGui.QIcon(
+                resource_path("discogsrenamer/gui/icons/user_authenticated.svg")
+            ),
             "Authenticate against your Discogs account",
             self,
         )
 
         # Create a Settings action
         self.settings_action = QtGui.QAction(
-            QtGui.QIcon("gui/icons/settings.png"),
+            QtGui.QIcon(resource_path("discogsrenamer/gui/icons/settings.svg")),
             "Settings",
             self,
         )
 
         # Create an About action
         self.about_action = QtGui.QAction(
-            QtGui.QIcon("gui/icons/about.png"),
+            QtGui.QIcon(resource_path("discogsrenamer/gui/icons/about.svg")),
             "About the application",
             self,
         )
@@ -73,8 +76,12 @@ class Toolbar(QtWidgets.QToolBar):
 
     def set_user_authenticated_icon(self, auth_user: str | None) -> None:
         if auth_user:
-            icon = QtGui.QIcon("gui/icons/user_authenticated.png")
+            icon = QtGui.QIcon(
+                resource_path("discogsrenamer/gui/icons/user_authenticated.svg")
+            )
         else:
-            icon = QtGui.QIcon("gui/icons/user_unauthenticated.png")
+            icon = QtGui.QIcon(
+                resource_path("discogsrenamer/gui/icons/user_unauthenticated.svg")
+            )
         self.user_name.setText(auth_user)
         self.authentication_action.setIcon(icon)
