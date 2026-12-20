@@ -2,7 +2,9 @@ from PyQt6 import QtWidgets, QtGui, QtCore
 from typing import Optional
 from pathlib import Path
 
+from discogsrenamer.gui.toolbar import Toolbar
 from discogsrenamer.gui.widgets.tracklist import Tracklist
+from discogsrenamer.core.auth.auth_manager import AuthManager
 from discogsrenamer.gui.widgets.action_button import ActionButton
 from discogsrenamer.core.settings_protocol import SettingsProtocol
 
@@ -13,10 +15,12 @@ from discogsrenamer.gui.utils import resource_path
 class MainWindow(QtWidgets.QMainWindow):
     def __init__(
         self,
+        auth_manager: AuthManager,
         settings: SettingsProtocol,
         parent: Optional[QtWidgets.QWidget] = None,
     ) -> None:
         super().__init__(parent)
+        self._auth_manager = auth_manager
         self._settings = settings
         self._init_ui()
 
@@ -29,6 +33,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.setWindowIcon(
             QtGui.QIcon(resource_path("discogsrenamer/gui/icons/disc.svg"))
         )
+        self.toolbar = Toolbar(self._auth_manager)
 
         heading_font = QtGui.QFont()
         heading_font.setPointSize(16)
@@ -166,9 +171,13 @@ class MainWindow(QtWidgets.QMainWindow):
         listwidget_layout.addLayout(middle_layout)
         listwidget_layout.addLayout(folder_layout)
 
+        vertical_layout = QtWidgets.QVBoxLayout()
+        vertical_layout.addWidget(self.toolbar)
+        vertical_layout.addLayout(listwidget_layout)
+
         # Set the listwidget layout as the layout for the window
         central_widget = QtWidgets.QWidget(self)
-        central_widget.setLayout(listwidget_layout)
+        central_widget.setLayout(vertical_layout)
         self.setCentralWidget(central_widget)
 
         self.showMaximized()

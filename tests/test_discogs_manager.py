@@ -1,7 +1,20 @@
+import pytest
 from unittest.mock import patch
 from discogsrenamer.core.discogs_manager import DiscogsManager
 from discogs_client import Release, Track, Client
 from discogs_client.exceptions import HTTPError
+from collections.abc import Generator
+
+
+# DiscogsManager won't attempt to make a client if
+# there is no token, so patch a mock_token to every test
+@pytest.fixture(autouse=True)
+def patch_load_token() -> Generator[None, None, None]:
+    with patch(
+        "discogsrenamer.core.discogs_manager.TokenManager.load_token",
+        return_value="mock_token",
+    ):
+        yield
 
 
 def test_get_release_success(

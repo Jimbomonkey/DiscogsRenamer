@@ -2,10 +2,14 @@ from PyQt6 import QtCore, QtWidgets
 
 from discogsrenamer.core.app_settings import AppSettings
 from discogsrenamer.gui.main_window import MainWindow
+from discogsrenamer.core.auth.auth_manager import AuthManager
 from discogsrenamer.gui.widgets.filename_list_item import FilenameListItem
+from discogsrenamer.gui.dialogs.token_dialog import TokenDialog
 from discogsrenamer.gui.dialogs.settings_dialog import SettingsDialog
 from discogsrenamer.gui.dialogs.about_messagebox import AboutMessageBox
+from discogsrenamer.core.auth.token_manager import TokenManager
 from discogsrenamer.core.discogs_manager import DiscogsManager
+from discogsrenamer.core.auth.auth_data_class import AuthenticationResult
 from discogsrenamer.core.models.track_data import TrackData
 from discogsrenamer.gui.utils import open_folder_dialog
 
@@ -22,8 +26,10 @@ class MainManager(QtCore.QObject):
         super(MainManager, self).__init__()
         self._settings = AppSettings()
         self._settings_dialog = SettingsDialog(self._settings)
+        auth_manager = AuthManager()
         # Create the main GUI window
-        self._ui = MainWindow(self._settings)
+        self._ui = MainWindow(auth_manager, self._settings)
+        token_manager = TokenManager()
         self._discogs_manager = DiscogsManager()
         self.parent_widget = parent
 
@@ -48,6 +54,15 @@ class MainManager(QtCore.QObject):
             self._ui.apply_button_enabled
         )
         self._ui.apply_button.pressed.connect(self._apply_new_names)
+
+        token = token_manager.load_token()
+        # result: AuthenticationResult = token_manager.verify_token(token)
+        result = AuthenticationResult(False, None, "Authentication failed")
+        # if not result.status:
+        #    self.open_token_dialog(result)
+        self._ui.toolbar.authentication_action.triggered.connect(
+            lambda: self.open_token_dialog(result)
+        )
 
         self._ui.settings_action.triggered.connect(lambda: self.open_settings_dialog())
 
@@ -122,6 +137,9 @@ class MainManager(QtCore.QObject):
             if audio_file.is_file()
             and audio_file.suffix.lower() in audio_file_extensions
         ]
+
+    def open_token_dialog(self, result: AuthenticationResult) -> None:
+        _dialog = TokenDialog(result)
 
     def open_settings_dialog(self) -> None:
         self._settings_dialog.show()

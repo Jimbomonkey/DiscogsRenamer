@@ -1,6 +1,7 @@
 from discogs_client import Client, Release, Track, Artist
-from discogs_client.exceptions import HTTPError
+from discogs_client.exceptions import HTTPError, AuthorizationError
 
+from discogsrenamer.core.auth.token_manager import TokenManager
 from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
 from discogsrenamer.core.models.release_data import ReleaseData
 from discogsrenamer.core.models.track_data import TrackData
@@ -11,9 +12,14 @@ import re
 
 class DiscogsManager:
     def __init__(self) -> None:
-        self._client = Client(
-            f"{APP_NAME}/{APP_VERSION} +https://github.com/Jimbomonkey/DiscogsRenamer"
-        )
+        token_manager = TokenManager()
+        token = token_manager.load_token()
+        if token:
+            self._client = Client(
+                f"{APP_NAME}/{APP_VERSION} +https://github.com/Jimbomonkey/DiscogsRenamer"
+            )
+        else:
+            print("No token found. Please set a valid token.")
 
     def get_release(self, release_id: int) -> Release | None:
         release = None
@@ -23,6 +29,9 @@ class DiscogsManager:
             # To capture a failed fetch, the exception needs to
             # be forced by calling for non-existent data
             _ = release.title
+        except AuthorizationError:
+            # Subclass of HTTPError, so must be handled first
+            return None
         except HTTPError:
             # A message is displayed during the
             # populate step if None is returned here

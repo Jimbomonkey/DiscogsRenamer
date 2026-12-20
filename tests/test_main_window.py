@@ -8,6 +8,7 @@ from discogsrenamer.core.app_settings import AppSettings
 from discogsrenamer.core.settings_protocol import SettingsProtocol
 from discogsrenamer.core.models.release_data import ReleaseData
 from discogsrenamer.core.models.track_data import TrackData
+from discogsrenamer.core.auth.auth_manager import AuthManager
 from discogsrenamer.gui.widgets.filename_list_item import FilenameListItem
 from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
 
@@ -20,11 +21,17 @@ def app_settings() -> SettingsProtocol:
 
 
 @pytest.fixture
+def auth_manager() -> AuthManager:
+    return AuthManager()
+
+
+@pytest.fixture
 def main_window(
     qtbot: QtBot,
+    auth_manager: AuthManager,
     app_settings: SettingsProtocol,
 ) -> MainWindow:
-    window = MainWindow(app_settings)
+    window = MainWindow(auth_manager, app_settings)
     qtbot.add_widget(window)
     return window
 
