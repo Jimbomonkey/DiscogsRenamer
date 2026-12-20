@@ -64,9 +64,13 @@ class MainManager(QtCore.QObject):
             lambda: self.open_token_dialog(result)
         )
 
-        self._ui.settings_action.triggered.connect(lambda: self.open_settings_dialog())
+        self._ui.toolbar.settings_action.triggered.connect(
+            lambda: self.open_settings_dialog()
+        )
 
-        self._ui.about_action.triggered.connect(lambda: self.open_about_messagebox())
+        self._ui.toolbar.about_action.triggered.connect(
+            lambda: self.open_about_messagebox()
+        )
 
     def extract_digits(self, release_id_string: str) -> int | None:
         digits_string = "".join(

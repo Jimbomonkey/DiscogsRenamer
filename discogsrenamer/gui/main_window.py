@@ -133,37 +133,10 @@ class MainWindow(QtWidgets.QMainWindow):
         release_layout.addWidget(self.release_artist_title_label)
         release_layout.addWidget(self.release_listwidget)
 
-        # Create action buttons for Settings and About
-        self.settings_action = QtGui.QAction(
-            QtGui.QIcon(resource_path("discogsrenamer/gui/icons/settings.svg")),
-            "Settings",
-            self,
-        )
-        self.settings_button = ActionButton(self.settings_action)
-
-        self.about_action = QtGui.QAction(
-            QtGui.QIcon(resource_path("discogsrenamer/gui/icons/about.svg")),
-            "About",
-            self,
-        )
-        self.about_button = ActionButton(self.about_action)
-
         folder_layout = QtWidgets.QVBoxLayout()
         folder_layout.addWidget(folder_label)
         folder_layout.addLayout(folder_entry_layout)
         folder_layout.addWidget(self.folder_name_label)
-
-        toolbar_button_layout = QtWidgets.QHBoxLayout()
-        toolbar_button_layout.addWidget(self.settings_button)
-        toolbar_button_layout.addWidget(self.about_button)
-        toolbar_button_layout.setAlignment(QtCore.Qt.AlignmentFlag.AlignTop)
-
-        folder_toolbar_layout = QtWidgets.QHBoxLayout()
-        folder_toolbar_layout.addLayout(folder_layout)
-        folder_toolbar_layout.addLayout(toolbar_button_layout)
-
-        folder_layout = QtWidgets.QVBoxLayout()
-        folder_layout.addLayout(folder_toolbar_layout)
         folder_layout.addWidget(self.folder_listwidget)
 
         listwidget_layout = QtWidgets.QHBoxLayout()
