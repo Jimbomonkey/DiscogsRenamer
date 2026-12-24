@@ -2,13 +2,16 @@ from discogsrenamer.core.main_manager import MainManager
 from discogsrenamer.gui.main_window import MainWindow
 from pytestqt.qtbot import QtBot
 from collections import deque
+from collections.abc import Iterator
 from pathlib import Path
+from unittest.mock import patch
 
 from discogsrenamer.core.app_settings import AppSettings
 from discogsrenamer.core.settings_protocol import SettingsProtocol
 from discogsrenamer.core.models.release_data import ReleaseData
 from discogsrenamer.core.models.track_data import TrackData
 from discogsrenamer.core.auth.auth_manager import AuthManager
+from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
 from discogsrenamer.gui.widgets.filename_list_item import FilenameListItem
 from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
 
@@ -23,6 +26,16 @@ def app_settings() -> SettingsProtocol:
 @pytest.fixture
 def auth_manager() -> AuthManager:
     return AuthManager()
+
+
+@pytest.fixture(autouse=True)
+def authenticated() -> Iterator[None]:
+    result = AuthenticationResult(AuthStatus.AUTHENTICATED, "test_user", "Signed in")
+    with (
+        patch.object(AuthManager, "verify_saved_token", return_value=result),
+        patch.object(AuthManager, "get_token", return_value="mock_token"),
+    ):
+        yield
 
 
 @pytest.fixture

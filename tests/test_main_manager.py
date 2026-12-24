@@ -3,12 +3,25 @@ from pathlib import Path
 from pytestqt.qtbot import QtBot
 from pytest import MonkeyPatch, fixture, mark
 from unittest.mock import patch
+from collections.abc import Iterator
 
 from discogsrenamer.core.main_manager import MainManager
 from discogsrenamer.core.models.release_data import ReleaseData
 from discogsrenamer.core.models.track_data import TrackData
+from discogsrenamer.core.auth.auth_manager import AuthManager
+from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
 
 from collections import deque
+
+
+@fixture(autouse=True)
+def authenticated() -> Iterator[None]:
+    result = AuthenticationResult(AuthStatus.AUTHENTICATED, "test_user", "Signed in")
+    with (
+        patch.object(AuthManager, "verify_saved_token", return_value=result),
+        patch.object(AuthManager, "get_token", return_value="mock_token"),
+    ):
+        yield
 
 
 @fixture
