@@ -11,6 +11,6 @@ class AuthStatus(Enum):
 
 @dataclass
 class AuthenticationResult:
-    status: bool
+    status: AuthStatus
     username: str | None
     message: str

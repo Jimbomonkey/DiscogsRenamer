@@ -7,7 +7,7 @@ from discogsrenamer.gui.widgets.filename_list_item import FilenameListItem
 from discogsrenamer.gui.dialogs.token_dialog import TokenDialog
 from discogsrenamer.gui.dialogs.settings_dialog import SettingsDialog
 from discogsrenamer.gui.dialogs.about_messagebox import AboutMessageBox
-from discogsrenamer.core.auth.token_manager import TokenManager
+from discogsrenamer.core.auth.auth_data_class import AuthStatus
 from discogsrenamer.core.discogs_manager import DiscogsManager
 from discogsrenamer.core.auth.auth_data_class import AuthenticationResult
 from discogsrenamer.core.models.track_data import TrackData
@@ -29,7 +29,6 @@ class MainManager(QtCore.QObject):
         auth_manager = AuthManager()
         # Create the main GUI window
         self._ui = MainWindow(auth_manager, self._settings)
-        token_manager = TokenManager()
         self._discogs_manager = DiscogsManager()
         self.parent_widget = parent
 
@@ -55,11 +54,13 @@ class MainManager(QtCore.QObject):
         )
         self._ui.apply_button.pressed.connect(self._apply_new_names)
 
-        token = token_manager.load_token()
-        # result: AuthenticationResult = token_manager.verify_token(token)
-        result = AuthenticationResult(False, None, "Authentication failed")
-        # if not result.status:
-        #    self.open_token_dialog(result)
+        result: AuthenticationResult = auth_manager.verify_saved_token()
+
+        if result.status is AuthStatus.UNREACHABLE:
+            pass
+        elif result.status is not AuthStatus.AUTHENTICATED:
+            self.open_token_dialog(result)
+
         self._ui.toolbar.authentication_action.triggered.connect(
             lambda: self.open_token_dialog(result)
         )
