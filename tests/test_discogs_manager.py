@@ -1,51 +1,53 @@
 import pytest
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 from discogsrenamer.core.discogs_manager import DiscogsManager
-from discogs_client import Release, Track, Client
+from discogsrenamer.core.auth.auth_manager import AuthManager
+from discogs_client import Release, Track
 from discogs_client.exceptions import HTTPError
-from collections.abc import Generator
+from collections.abc import Iterator
 
 
-# DiscogsManager won't attempt to make a client if
-# there is no token, so patch a mock_token to every test
-@pytest.fixture(autouse=True)
-def patch_load_token() -> Generator[None, None, None]:
+@pytest.fixture
+def mock_auth_manager() -> MagicMock:
+    auth = MagicMock(spec_set=AuthManager)
+    auth.get_token.return_value = "mock_token"
+    return auth
+
+
+@pytest.fixture
+def discogs_manager(
+    mock_auth_manager: MagicMock, mock_discogs_client: MagicMock
+) -> Iterator[DiscogsManager]:
     with patch(
-        "discogsrenamer.core.discogs_manager.TokenManager.load_token",
-        return_value="mock_token",
+        "discogsrenamer.core.discogs_manager.Client",
+        return_value=mock_discogs_client,
     ):
-        yield
+        yield DiscogsManager(mock_auth_manager)
 
 
 def test_get_release_success(
-    mock_discogs_client: Client, mock_discogs_release: Release
+    discogs_manager: DiscogsManager,
+    mock_discogs_client: MagicMock,
+    mock_discogs_release: MagicMock,
 ) -> None:
-    mock_client = mock_discogs_client
-    mock_client.release.return_value = mock_discogs_release
+    mock_discogs_client.release.return_value = mock_discogs_release
     release_id = 12345
 
-    with (
-        patch("discogsrenamer.core.discogs_manager.Client", return_value=mock_client),
-    ):
-        discogs_manager = DiscogsManager()
-        result = discogs_manager.get_release(release_id)
+    result = discogs_manager.get_release(release_id)
 
-    mock_client.release.assert_called_once_with(release_id)
+    mock_discogs_client.release.assert_called_once_with(release_id)
     assert result is mock_discogs_release
 
 
-def test_get_release_failure(mock_discogs_client: Client) -> None:
-    mock_client = mock_discogs_client
-    mock_client.release.side_effect = HTTPError("Failed to fetch release", 404)
+def test_get_release_failure(
+    discogs_manager: DiscogsManager, mock_discogs_client: MagicMock
+) -> None:
+    mock_discogs_client.release.side_effect = HTTPError("Failed to fetch release", 404)
     release_id = 54321
 
-    with (
-        patch("discogsrenamer.core.discogs_manager.Client", return_value=mock_client),
-    ):
-        discogs_manager = DiscogsManager()
-        result = discogs_manager.get_release(release_id)
+    result = discogs_manager.get_release(release_id)
 
-    mock_client.release.assert_called_once_with(release_id)
+    mock_discogs_client.release.assert_called_once_with(release_id)
     assert result is None
 
 

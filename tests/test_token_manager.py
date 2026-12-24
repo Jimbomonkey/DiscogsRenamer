@@ -1,12 +1,14 @@
 import keyring
 import pytest
-from unittest.mock import patch, MagicMock
+import requests
+from unittest.mock import patch
 
 from keyring.errors import PasswordDeleteError
 
 from discogsrenamer.core.constants import APP_NAME, TOKEN_KEY
 from discogsrenamer.core.auth.token_manager import TokenManager
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult
+from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
+from discogs_client.exceptions import HTTPError
 
 
 @pytest.fixture
@@ -59,33 +61,46 @@ def test_save_token_stores_value(
     [
         (
             "valid_token",
-            False,
-            True,
+            None,
+            AuthStatus.AUTHENTICATED,
             "Authenticated as test_user",
         ),
-        ("invalid_token", True, False, "Token verification failed"),
-        ("", False, False, "No token provided"),
+        (
+            "invalid_token",
+            HTTPError(
+                "401: Invalid consumer token. Please register an app before making requests.",
+                401,
+            ),
+            AuthStatus.REJECTED,
+            "Token verification failed",
+        ),
+        (
+            "valid_token",
+            HTTPError("Server error", 500),
+            AuthStatus.UNREACHABLE,
+            "Discogs couldn't check your token (Error code 500). Try again later",
+        ),
+        (
+            "valid_token",
+            requests.ConnectionError(),
+            AuthStatus.UNREACHABLE,
+            "Discogs unreachable. Check your connection",
+        ),
+        ("", None, AuthStatus.UNAUTHENTICATED, "No token provided"),
     ],
-    ids=["valid", "invalid", "empty"],
+    ids=["valid", "rejected", "server_error", "offline", "empty"],
 )
 def test_verify_token(
     token_input: str,
-    side_effect: bool,
-    expected_response: bool,
+    side_effect: Exception | None,
+    expected_response: AuthStatus,
     expected_message: str,
 ):
 
     with patch("discogs_client.Client") as mock_client_class:
-        mock_user = MagicMock()
-        mock_user.username = "test_user"
-
-        mock_client_instance = mock_client_class.return_value
-        if side_effect:
-            mock_client_instance.identity.side_effect = Exception(
-                "401: Invalid consumer token. Please register an app before making requests."
-            )
-        else:
-            mock_client_instance.identity.return_value = mock_user
+        identity = mock_client_class.return_value.identity
+        identity.return_value.username = "test_user"
+        identity.side_effect = side_effect
 
         token_manager = TokenManager()
         auth_result: AuthenticationResult = token_manager.verify_token(token_input)
