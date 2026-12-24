@@ -29,7 +29,7 @@ class MainManager(QtCore.QObject):
         auth_manager = AuthManager()
         # Create the main GUI window
         self._ui = MainWindow(auth_manager, self._settings)
-        self._discogs_manager = DiscogsManager()
+        self._discogs_manager = DiscogsManager(auth_manager)
         self.parent_widget = parent
 
         # Connect signals and slots

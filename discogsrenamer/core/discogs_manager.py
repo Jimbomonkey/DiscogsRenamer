@@ -1,7 +1,8 @@
 from discogs_client import Client, Release, Track, Artist
 from discogs_client.exceptions import HTTPError, AuthorizationError
+from discogsrenamer.core.exceptions import AuthenticationError
 
-from discogsrenamer.core.auth.token_manager import TokenManager
+from discogsrenamer.core.auth.auth_manager import AuthManager
 from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
 from discogsrenamer.core.models.release_data import ReleaseData
 from discogsrenamer.core.models.track_data import TrackData
@@ -11,20 +12,27 @@ import re
 
 
 class DiscogsManager:
-    def __init__(self) -> None:
-        token_manager = TokenManager()
-        token = token_manager.load_token()
-        if token:
+    def __init__(self, auth_manager: AuthManager | None = None) -> None:
+        self.auth_manager = auth_manager or AuthManager()
+        self._client = None
+        self._client_token = None
+
+    @property
+    def client(self) -> Client:
+        token = self.auth_manager.get_token()
+        if token is None:
+            raise AuthenticationError("No token found. Please set a valid token.")
+        if self._client is None or token != self._client_token:
             self._client = Client(
                 f"{APP_NAME}/{APP_VERSION} +https://github.com/Jimbomonkey/DiscogsRenamer"
             )
-        else:
-            print("No token found. Please set a valid token.")
+            self._client_token = token
+        return self._client
 
     def get_release(self, release_id: int) -> Release | None:
         release = None
         try:
-            release = self._client.release(release_id)
+            release = self.client.release(release_id)
             # A Release object is always returned even if empty
             # To capture a failed fetch, the exception needs to
             # be forced by calling for non-existent data
