@@ -2,6 +2,7 @@ import keyring
 import pytest
 import requests
 from unittest.mock import patch
+from collections.abc import Iterator
 
 from keyring.errors import PasswordDeleteError
 
@@ -24,7 +25,7 @@ def _delete_test_token() -> None:
 
 
 @pytest.fixture
-def set_test_token_for_load() -> str:
+def set_test_token_for_load() -> Iterator[str]:
     test_token = "test_token_abc_123"
     keyring.set_password(APP_NAME, TOKEN_KEY, test_token)
     yield test_token  # Pass token to the test
@@ -43,7 +44,7 @@ def test_load_token_returns_none_if_missing(token_manager: TokenManager) -> None
 
 
 @pytest.fixture
-def set_test_token_for_save() -> str:
+def set_test_token_for_save() -> Iterator[str]:
     test_token = "test_token_abc_123"
     yield test_token  # Pass token to the test
     _delete_test_token()
