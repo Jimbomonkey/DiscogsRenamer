@@ -45,7 +45,8 @@ def test_load_token_returns_correct_value(
 
 
 def test_load_token_returns_none_if_missing(token_manager: TokenManager) -> None:
-    _delete_test_token()
+    test_app_name = f"{APP_NAME}-test"
+    _delete_test_token(test_app_name)
     assert token_manager.load_token() is None
 
 
