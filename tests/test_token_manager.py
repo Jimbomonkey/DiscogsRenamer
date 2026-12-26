@@ -17,19 +17,23 @@ def token_manager() -> TokenManager:
     return TokenManager()
 
 
-def _delete_test_token() -> None:
+def _delete_test_token(app_name: str) -> None:
     try:
-        keyring.delete_password(APP_NAME, TOKEN_KEY)
+        keyring.delete_password(app_name, TOKEN_KEY)
     except PasswordDeleteError:
         pass
 
 
+# Change the app name for the tests to avoid deleting my saved token
 @pytest.fixture
-def set_test_token_for_load() -> Iterator[str]:
+def set_test_token_for_load(monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
+    test_app_name = f"{APP_NAME}-test"
+    monkeypatch.setattr("discogsrenamer.core.token_manager.APP_NAME", test_app_name)
+
     test_token = "test_token_abc_123"
-    keyring.set_password(APP_NAME, TOKEN_KEY, test_token)
-    yield test_token  # Pass token to the test
-    _delete_test_token()
+    keyring.set_password(test_app_name, TOKEN_KEY, test_token)
+    yield test_token
+    _delete_test_token(test_app_name)
 
 
 def test_load_token_returns_correct_value(
