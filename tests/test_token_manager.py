@@ -28,7 +28,9 @@ def _delete_test_token(app_name: str) -> None:
 @pytest.fixture
 def set_test_token_for_load(monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
     test_app_name = f"{APP_NAME}-test"
-    monkeypatch.setattr("discogsrenamer.core.token_manager.APP_NAME", test_app_name)
+    monkeypatch.setattr(
+        "discogsrenamer.core.auth.token_manager.APP_NAME", test_app_name
+    )
 
     test_token = "test_token_abc_123"
     keyring.set_password(test_app_name, TOKEN_KEY, test_token)
