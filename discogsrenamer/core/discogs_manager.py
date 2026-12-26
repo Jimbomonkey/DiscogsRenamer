@@ -33,10 +33,10 @@ class DiscogsManager:
         release = None
         try:
             release = self.client.release(release_id)
-            # A Release object is always returned even if empty
+            # A Release object is always returned even if empty.
             # To capture a failed fetch, the exception needs to
-            # be forced by calling for non-existent data
-            _ = release.title
+            # be forced by calling refresh on the object
+            release.refresh()
         except AuthorizationError:
             # Subclass of HTTPError, so must be handled first
             return None
