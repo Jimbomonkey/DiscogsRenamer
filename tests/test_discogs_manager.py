@@ -1,8 +1,9 @@
 import pytest
 from unittest.mock import patch, MagicMock
+from tests.helpers import make_mock_artist
 from discogsrenamer.core.discogs_manager import DiscogsManager
 from discogsrenamer.core.auth.auth_manager import AuthManager
-from discogs_client import Release, Track
+from discogs_client import Release, Track, Artist
 from discogs_client.exceptions import HTTPError
 from collections.abc import Iterator
 
@@ -70,3 +71,28 @@ def test_get_release_title(mock_discogs_release: Release) -> None:
     discogs_manager = DiscogsManager()
     title = discogs_manager.get_release_title(mock_discogs_release)
     assert title == "Mock & Test"
+
+
+@pytest.mark.parametrize(
+    ("mock_artists", "expected_artist_strings"),
+    [
+        ([("Test Artist", "")], "Test Artist"),
+        ([("Test Artist (2)", "")], "Test Artist"),
+        ([("Artist One", "&"), ("Artist Two", "")], "Artist One & Artist Two"),
+        ([("Artist One", ","), ("Artist Two", "")], "Artist One, Artist Two"),
+        (
+            [("Artist One", ","), ("Artist Two", "&"), ("Artist Three", "")],
+            "Artist One, Artist Two & Artist Three",
+        ),
+    ],
+)
+def test_format_artists(
+    discogs_manager: DiscogsManager,
+    mock_artists: list[tuple[str, str]],
+    expected_artist_strings: str,
+) -> None:
+    mock_artists_list: list[Artist] = [
+        make_mock_artist(name, join) for name, join in mock_artists
+    ]
+
+    assert discogs_manager.format_artists(mock_artists_list) == expected_artist_strings

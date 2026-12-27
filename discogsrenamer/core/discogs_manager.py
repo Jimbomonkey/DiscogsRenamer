@@ -70,11 +70,13 @@ class DiscogsManager:
             artist_without_suffix = self.remove_artist_numerical_suffix(
                 str(artist.name)
             )
-            # Include join only if it's non-empty
-            if artist.join:
-                track_artists_parts.append(f"{artist_without_suffix} {artist.join}")
+            join = str(artist.join or "")
+            if not join:
+                track_artists_parts.append(artist_without_suffix)
+            elif join == ",":
+                track_artists_parts.append(f"{artist_without_suffix},")
             else:
-                track_artists_parts.append(f"{artist_without_suffix}")
+                track_artists_parts.append(f"{artist_without_suffix} {join}")
         return " ".join(track_artists_parts)
 
     def get_track_artists_and_titles(
