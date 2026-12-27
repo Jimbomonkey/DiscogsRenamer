@@ -1,4 +1,5 @@
 import pytest
+from tests.helpers import make_mock_artist
 from unittest.mock import MagicMock
 from discogs_client import Release, Track, Client, Artist
 from typing import Optional
@@ -6,10 +7,7 @@ from typing import Optional
 
 @pytest.fixture
 def mock_discogs_artist() -> MagicMock:
-    mock_artist = MagicMock(spec_set=Artist)
-    mock_artist.name = "DJ Mock"
-    mock_artist.join = ""
-    return mock_artist
+    return make_mock_artist("DJ Mock", "")
 
 
 @pytest.fixture
