@@ -26,10 +26,10 @@ class MainManager(QtCore.QObject):
         super(MainManager, self).__init__()
         self._settings = AppSettings()
         self._settings_dialog = SettingsDialog(self._settings)
-        auth_manager = AuthManager()
+        self._auth_manager = AuthManager()
         # Create the main GUI window
-        self._ui = MainWindow(auth_manager, self._settings)
-        self._discogs_manager = DiscogsManager(auth_manager)
+        self._ui = MainWindow(self._auth_manager, self._settings)
+        self._discogs_manager = DiscogsManager(self._auth_manager)
         self.parent_widget = parent
 
         # Connect signals and slots
@@ -54,7 +54,7 @@ class MainManager(QtCore.QObject):
         )
         self._ui.apply_button.pressed.connect(self._apply_new_names)
 
-        result: AuthenticationResult = auth_manager.verify_saved_token()
+        result: AuthenticationResult = self._auth_manager.verify_saved_token()
 
         if result.status is AuthStatus.UNREACHABLE:
             pass
