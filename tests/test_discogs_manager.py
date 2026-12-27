@@ -61,10 +61,12 @@ def test_get_tracklist(mock_discogs_release: Release) -> None:
     assert all(isinstance(track, Track) for track in tracklist)
 
 
-def test_get_release_artists(mock_discogs_release: Release) -> None:
+def test_get_release_artists(
+    mock_discogs_release: MagicMock, mock_discogs_artist: MagicMock
+) -> None:
     discogs_manager = DiscogsManager()
     artists = discogs_manager.get_release_artists(mock_discogs_release)
-    assert artists == ["DJ Mock"]
+    assert artists == [mock_discogs_artist]
 
 
 def test_get_release_title(mock_discogs_release: Release) -> None:
