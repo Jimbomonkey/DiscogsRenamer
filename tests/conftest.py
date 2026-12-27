@@ -1,7 +1,15 @@
 import pytest
 from unittest.mock import MagicMock
-from discogs_client import Release, Track, Client
+from discogs_client import Release, Track, Client, Artist
 from typing import Optional
+
+
+@pytest.fixture
+def mock_discogs_artist() -> MagicMock:
+    mock_artist = MagicMock(spec_set=Artist)
+    mock_artist.name = "DJ Mock"
+    mock_artist.join = ""
+    return mock_artist
 
 
 @pytest.fixture
@@ -10,9 +18,9 @@ def mock_discogs_client() -> MagicMock:
 
 
 @pytest.fixture
-def mock_discogs_release() -> MagicMock:
+def mock_discogs_release(mock_discogs_artist: MagicMock) -> MagicMock:
     mock_release = MagicMock(spec_set=Release)
-    mock_release.artists = ["DJ Mock"]
+    mock_release.artists = [mock_discogs_artist]
     mock_release.title = "Mock & Test"
     mock_release.tracklist = [
         MagicMock(spec_set=Track, title="Track 1"),
