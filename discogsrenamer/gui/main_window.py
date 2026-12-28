@@ -79,6 +79,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.release_lineedit.setValidator(validator)
 
         self.release_lineedit.textChanged.connect(self.load_release_button_enabled)
+        self._auth_manager.auth_changed.connect(self.load_release_button_enabled)
 
         self.release_artist_title_label = QtWidgets.QLabel()
         self.release_artist_title_label.setFont(display_font)
@@ -160,7 +161,11 @@ class MainWindow(QtWidgets.QMainWindow):
     # Enable the load release button only if
     # there is valid text in the line edit
     def load_release_button_enabled(self) -> None:
-        if self.release_lineedit.text() and self.release_lineedit.hasAcceptableInput():
+        if (
+            self.release_lineedit.text()
+            and self.release_lineedit.hasAcceptableInput()
+            and self._auth_manager.is_authenticated
+        ):
             enabled = True
         else:
             enabled = False
