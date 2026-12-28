@@ -3,6 +3,7 @@ from typing import Optional
 from PyQt6 import QtGui, QtWidgets
 
 from discogsrenamer.core.auth.auth_manager import AuthManager
+from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
 from discogsrenamer.gui.utils import resource_path
 
 
@@ -51,7 +52,9 @@ class Toolbar(QtWidgets.QToolBar):
         self.user_name.setFont(user_name_font)
 
         # Set the user before connecting to auth updates
-        self.set_user_authenticated_icon(self._auth_manager.user)
+        self.set_user_authenticated_icon(
+            AuthenticationResult(AuthStatus.UNAUTHENTICATED, "", "Unauthenticated")
+        )
         self._auth_manager.auth_changed.connect(self.set_user_authenticated_icon)
 
         # Spacer to push file write button to the right of the toolbar
@@ -74,8 +77,11 @@ class Toolbar(QtWidgets.QToolBar):
     # def set_file_path_label(self, file_path: Path) -> None:
     #     self.open_file_label.setText(str(file_path))
 
-    def set_user_authenticated_icon(self, auth_user: str | None) -> None:
-        if auth_user:
+    def set_user_authenticated_icon(
+        self, authentication_result: AuthenticationResult
+    ) -> None:
+        authenticated_user = authentication_result.username
+        if authenticated_user:
             icon = QtGui.QIcon(
                 resource_path("discogsrenamer/gui/icons/user_authenticated.svg")
             )
@@ -83,5 +89,5 @@ class Toolbar(QtWidgets.QToolBar):
             icon = QtGui.QIcon(
                 resource_path("discogsrenamer/gui/icons/user_unauthenticated.svg")
             )
-        self.user_name.setText(auth_user)
+        self.user_name.setText(authenticated_user)
         self.authentication_action.setIcon(icon)
