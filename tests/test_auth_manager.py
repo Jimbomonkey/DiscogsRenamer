@@ -31,3 +31,19 @@ def test_verify_saved_token_with_token(mock_token_manager: MagicMock) -> None:
 
     assert result is expected
     mock_token_manager.verify_token.assert_called_once_with("mock_token")
+
+
+def test_invalidate(mock_token_manager: MagicMock) -> None:
+    test_message = "test_message"
+    test_auth_manager = AuthManager(mock_token_manager)
+
+    received: list[AuthenticationResult] = []
+    test_auth_manager.auth_changed.connect(received.append)
+
+    test_auth_manager.invalidate(test_message)
+
+    assert received == [
+        AuthenticationResult(
+            status=AuthStatus.REJECTED, username=None, message=test_message
+        )
+    ]

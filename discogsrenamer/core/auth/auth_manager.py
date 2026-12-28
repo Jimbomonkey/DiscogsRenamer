@@ -4,7 +4,7 @@ from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthS
 
 
 class AuthManager(QtCore.QObject):
-    user_changed = QtCore.pyqtSignal(object)
+    auth_changed = QtCore.pyqtSignal(object)
 
     def __init__(self, token_manager: TokenManager | None = None) -> None:
         super().__init__()
@@ -22,10 +22,16 @@ class AuthManager(QtCore.QObject):
             )
         return self._token_manager.verify_token(token)
 
+    def _set_result(self, result: AuthenticationResult) -> None:
+        self.auth_changed.emit(result)
+
+    def invalidate(self, message: str) -> None:
+        self._set_result(AuthenticationResult(AuthStatus.REJECTED, None, message))
+
     @property
     def user(self) -> str | None:
         return self._user
 
     def set_user(self, user: str | None) -> None:
         self._user = user
-        self.user_changed.emit(user)
+        self.auth_changed.emit(user)
