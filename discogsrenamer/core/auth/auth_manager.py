@@ -9,7 +9,18 @@ class AuthManager(QtCore.QObject):
     def __init__(self, token_manager: TokenManager | None = None) -> None:
         super().__init__()
         self._token_manager = token_manager or TokenManager()
+        self._authentication_result = AuthenticationResult(
+            AuthStatus.UNAUTHENTICATED, None, "Unauthenticated"
+        )
         self._user: str | None = None
+
+    @property
+    def is_authenticated(self) -> bool:
+        # False if there is no token or Discogs rejected it
+        return self._authentication_result.status not in (
+            AuthStatus.UNAUTHENTICATED,
+            AuthStatus.REJECTED,
+        )
 
     def get_token(self):
         return self._token_manager.load_token()
@@ -20,9 +31,13 @@ class AuthManager(QtCore.QObject):
             return AuthenticationResult(
                 AuthStatus.UNAUTHENTICATED, None, "Unauthenticated"
             )
-        return self._token_manager.verify_token(token)
+        else:
+            result = self._token_manager.verify_token(token)
+            self._set_result(result)
+        return result
 
     def _set_result(self, result: AuthenticationResult) -> None:
+        self._authentication_result = result
         self.auth_changed.emit(result)
 
     def invalidate(self, message: str) -> None:

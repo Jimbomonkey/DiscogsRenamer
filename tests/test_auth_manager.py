@@ -1,4 +1,6 @@
-from pytest import fixture
+# pyright: reportPrivateUsage=false
+
+from pytest import fixture, mark
 from unittest.mock import MagicMock
 
 from discogsrenamer.core.auth.token_manager import TokenManager
@@ -9,6 +11,27 @@ from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthS
 @fixture
 def mock_token_manager() -> MagicMock:
     return MagicMock(spec_set=TokenManager)
+
+
+@mark.parametrize(
+    ("auth_status", "expected_state"),
+    [
+        (AuthStatus.AUTHENTICATED, True),
+        (AuthStatus.UNREACHABLE, True),
+        (AuthStatus.UNAUTHENTICATED, False),
+        (AuthStatus.REJECTED, False),
+    ],
+)
+def test_is_authenticated(
+    mock_token_manager: MagicMock, auth_status: AuthStatus, expected_state: bool
+) -> None:
+    auth_manager = AuthManager(mock_token_manager)
+    authentication_result = AuthenticationResult(
+        status=auth_status, username=None, message=""
+    )
+    auth_manager._set_result(authentication_result)
+
+    assert auth_manager.is_authenticated is expected_state
 
 
 def test_verify_saved_token_without_token(mock_token_manager: MagicMock) -> None:
