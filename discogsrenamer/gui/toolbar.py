@@ -52,7 +52,7 @@ class Toolbar(QtWidgets.QToolBar):
 
         # Set the user before connecting to auth updates
         self.set_user_authenticated_icon(self._auth_manager.user)
-        self._auth_manager.user_changed.connect(self.set_user_authenticated_icon)
+        self._auth_manager.auth_changed.connect(self.set_user_authenticated_icon)
 
         # Spacer to push file write button to the right of the toolbar
         toolbar_spacer = QtWidgets.QWidget()
