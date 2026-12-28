@@ -30,7 +30,8 @@ class DiscogsManager:
             raise AuthenticationError("No token found. Please set a valid token.")
         if self._client is None or token != self._client_token:
             self._client = Client(
-                f"{APP_NAME}/{APP_VERSION} +https://github.com/Jimbomonkey/DiscogsRenamer"
+                f"{APP_NAME}/{APP_VERSION} +https://github.com/Jimbomonkey/DiscogsRenamer",
+                user_token=token,
             )
             self._client_token = token
         return self._client
