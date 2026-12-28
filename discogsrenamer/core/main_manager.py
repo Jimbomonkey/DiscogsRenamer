@@ -11,6 +11,11 @@ from discogsrenamer.core.auth.auth_data_class import AuthStatus
 from discogsrenamer.core.discogs_manager import DiscogsManager
 from discogsrenamer.core.auth.auth_data_class import AuthenticationResult
 from discogsrenamer.core.models.track_data import TrackData
+from discogsrenamer.core.exceptions import (
+    AuthenticationError,
+    ReleaseNotFoundError,
+    DiscogsUnavailableError,
+)
 from discogsrenamer.gui.utils import open_folder_dialog
 
 from pathlib import Path
@@ -82,10 +87,23 @@ class MainManager(QtCore.QObject):
     # Load the release from Discogs and populate the release list
     def _load_release(self) -> None:
         release_id = self.extract_digits(self._ui.release_lineedit.text())
-        release = None
-        if release_id:
+        if not release_id:
+            return
+
+        try:
             release = self._discogs_manager.get_release(release_id)
-        if release is not None:
+        except ReleaseNotFoundError:
+            self._update_release_tracklist_label(
+                f"Failed to fetch release {release_id} \n Check the code is correct"
+            )
+        except AuthenticationError as error:
+            self._update_release_tracklist_label("Discogs rejected your token")
+            self._auth_manager.invalidate(str(error))
+        except DiscogsUnavailableError as error:
+            self._update_release_tracklist_label(
+                f"Discogs couldn't be reached or returned an error \n Try again in a moment"
+            )
+        else:
             unformatted_release_artists = self._discogs_manager.get_release_artists(
                 release
             )
@@ -99,10 +117,9 @@ class MainManager(QtCore.QObject):
             )
             self._ui.update_release_artist_title_label(formatted_release_artists, title)
             self._ui.release_listwidget.populate(track_data_list)
-        else:
-            self._ui.release_listwidget.set_tracklist_label(
-                f"Failed to fetch release {release_id} \n Check the code is correct"
-            )
+
+    def _update_release_tracklist_label(self, message: str) -> None:
+        self._ui.release_listwidget.set_tracklist_label(message)
 
     # Use the standard open dialog box to get the file path of a folder
     def _show_open_dialog(self) -> None:
