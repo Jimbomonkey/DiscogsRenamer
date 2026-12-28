@@ -5,7 +5,6 @@ from pathlib import Path
 from discogsrenamer.gui.toolbar import Toolbar
 from discogsrenamer.gui.widgets.tracklist import Tracklist
 from discogsrenamer.core.auth.auth_manager import AuthManager
-from discogsrenamer.gui.widgets.action_button import ActionButton
 from discogsrenamer.core.settings_protocol import SettingsProtocol
 
 from discogsrenamer.core.constants import APP_NAME
