@@ -1,12 +1,18 @@
 from discogs_client import Client, Release, Track, Artist
-from discogs_client.exceptions import HTTPError, AuthorizationError
+from discogs_client.exceptions import HTTPError
 from discogsrenamer.core.exceptions import AuthenticationError
+from requests.exceptions import RequestException
 
 from discogsrenamer.core.auth.auth_manager import AuthManager
 from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
 from discogsrenamer.core.models.release_data import ReleaseData
 from discogsrenamer.core.models.track_data import TrackData
 from discogsrenamer.core.constants import APP_NAME, APP_VERSION
+from discogsrenamer.core.exceptions import (
+    AuthenticationError,
+    ReleaseNotFoundError,
+    DiscogsUnavailableError,
+)
 
 import re
 
@@ -29,21 +35,28 @@ class DiscogsManager:
             self._client_token = token
         return self._client
 
-    def get_release(self, release_id: int) -> Release | None:
-        release = None
+    def get_release(self, release_id: int) -> Release:
         try:
             release = self.client.release(release_id)
             # A Release object is always returned even if empty.
             # To capture a failed fetch, the exception needs to
             # be forced by calling refresh on the object
             release.refresh()
-        except AuthorizationError:
-            # Subclass of HTTPError, so must be handled first
-            return None
-        except HTTPError:
-            # A message is displayed during the
-            # populate step if None is returned here
-            return None
+        except HTTPError as error:
+            error_code = error.status_code
+            if error_code == 401:
+                raise AuthenticationError("Discogs rejected your token") from error
+            if error_code == 404:
+                raise ReleaseNotFoundError(
+                    f"Failed to fetch release {release_id}"
+                ) from error
+            raise DiscogsUnavailableError(
+                f"Discogs returned an error (Error code {error_code})"
+            ) from error
+        except RequestException as error:
+            raise DiscogsUnavailableError(
+                "Discogs couldn't be reached or returned an error"
+            ) from error
         return release
 
     def get_release_artists(self, release: Release) -> list[Artist]:

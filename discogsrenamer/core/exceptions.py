@@ -1,2 +1,10 @@
 class AuthenticationError(Exception):
-    """The user isn't signed in, or Discogs rejected their token."""
+    """Discogs rejected the token."""
+
+
+class ReleaseNotFoundError(Exception):
+    """No release exists with that ID."""
+
+
+class DiscogsUnavailableError(Exception):
+    """Discogs couldn't be reached or returned an error."""

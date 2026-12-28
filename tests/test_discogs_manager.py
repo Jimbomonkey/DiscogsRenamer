@@ -5,6 +5,12 @@ from discogsrenamer.core.discogs_manager import DiscogsManager
 from discogsrenamer.core.auth.auth_manager import AuthManager
 from discogs_client import Release, Track, Artist
 from discogs_client.exceptions import HTTPError
+from discogsrenamer.core.exceptions import (
+    AuthenticationError,
+    ReleaseNotFoundError,
+    DiscogsUnavailableError,
+)
+from requests.exceptions import RequestException
 from collections.abc import Iterator
 
 
@@ -40,16 +46,36 @@ def test_get_release_success(
     assert result is mock_discogs_release
 
 
-def test_get_release_failure(
-    discogs_manager: DiscogsManager, mock_discogs_client: MagicMock
+@pytest.mark.parametrize(
+    ("error_code", "expected_exception"),
+    [
+        (401, AuthenticationError),
+        (404, ReleaseNotFoundError),
+        (500, DiscogsUnavailableError),
+    ],
+)
+def test_get_release_raises_for_http_error(
+    discogs_manager: DiscogsManager,
+    mock_discogs_client: MagicMock,
+    error_code: int,
+    expected_exception: type[Exception],
 ) -> None:
-    mock_discogs_client.release.side_effect = HTTPError("Failed to fetch release", 404)
+    mock_discogs_client.release.side_effect = HTTPError("Test error", error_code)
     release_id = 54321
 
-    result = discogs_manager.get_release(release_id)
+    with pytest.raises(expected_exception):
+        discogs_manager.get_release(release_id)
 
     mock_discogs_client.release.assert_called_once_with(release_id)
-    assert result is None
+
+
+def test_get_release_raises_when_discogs_unreachable(
+    discogs_manager: DiscogsManager, mock_discogs_client: MagicMock
+) -> None:
+    mock_discogs_client.release.side_effect = RequestException("Test error")
+
+    with pytest.raises(DiscogsUnavailableError):
+        discogs_manager.get_release(54321)
 
 
 def test_get_tracklist(mock_discogs_release: Release) -> None:
