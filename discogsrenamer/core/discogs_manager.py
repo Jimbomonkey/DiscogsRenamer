@@ -1,32 +1,63 @@
 from discogs_client import Client, Release, Track, Artist
 from discogs_client.exceptions import HTTPError
+from discogsrenamer.core.exceptions import AuthenticationError
+from requests.exceptions import RequestException
 
+from discogsrenamer.core.auth.auth_manager import AuthManager
 from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
 from discogsrenamer.core.models.release_data import ReleaseData
 from discogsrenamer.core.models.track_data import TrackData
 from discogsrenamer.core.constants import APP_NAME, APP_VERSION
+from discogsrenamer.core.exceptions import (
+    AuthenticationError,
+    ReleaseNotFoundError,
+    DiscogsUnavailableError,
+)
 
 import re
 
 
 class DiscogsManager:
-    def __init__(self) -> None:
-        self._client = Client(
-            f"{APP_NAME}/{APP_VERSION} +https://github.com/Jimbomonkey/DiscogsRenamer"
-        )
+    def __init__(self, auth_manager: AuthManager | None = None) -> None:
+        self.auth_manager = auth_manager or AuthManager()
+        self._client = None
+        self._client_token = None
 
-    def get_release(self, release_id: int) -> Release | None:
-        release = None
+    @property
+    def client(self) -> Client:
+        token = self.auth_manager.get_token()
+        if token is None:
+            raise AuthenticationError("No token found. Please set a valid token.")
+        if self._client is None or token != self._client_token:
+            self._client = Client(
+                f"{APP_NAME}/{APP_VERSION} +https://github.com/Jimbomonkey/DiscogsRenamer",
+                user_token=token,
+            )
+            self._client_token = token
+        return self._client
+
+    def get_release(self, release_id: int) -> Release:
         try:
-            release = self._client.release(release_id)
-            # A Release object is always returned even if empty
+            release = self.client.release(release_id)
+            # A Release object is always returned even if empty.
             # To capture a failed fetch, the exception needs to
-            # be forced by calling for non-existent data
-            _ = release.title
-        except HTTPError:
-            # A message is displayed during the
-            # populate step if None is returned here
-            return None
+            # be forced by calling refresh on the object
+            release.refresh()
+        except HTTPError as error:
+            error_code = error.status_code
+            if error_code == 401:
+                raise AuthenticationError("Discogs rejected your token") from error
+            if error_code == 404:
+                raise ReleaseNotFoundError(
+                    f"Failed to fetch release {release_id}"
+                ) from error
+            raise DiscogsUnavailableError(
+                f"Discogs returned an error (Error code {error_code})"
+            ) from error
+        except RequestException as error:
+            raise DiscogsUnavailableError(
+                "Discogs couldn't be reached or returned an error"
+            ) from error
         return release
 
     def get_release_artists(self, release: Release) -> list[Artist]:
@@ -53,11 +84,13 @@ class DiscogsManager:
             artist_without_suffix = self.remove_artist_numerical_suffix(
                 str(artist.name)
             )
-            # Include join only if it's non-empty
-            if artist.join:
-                track_artists_parts.append(f"{artist_without_suffix} {artist.join}")
+            join = str(artist.join or "")
+            if not join:
+                track_artists_parts.append(artist_without_suffix)
+            elif join == ",":
+                track_artists_parts.append(f"{artist_without_suffix},")
             else:
-                track_artists_parts.append(f"{artist_without_suffix}")
+                track_artists_parts.append(f"{artist_without_suffix} {join}")
         return " ".join(track_artists_parts)
 
     def get_track_artists_and_titles(

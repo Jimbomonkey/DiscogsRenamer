@@ -2,12 +2,16 @@ from discogsrenamer.core.main_manager import MainManager
 from discogsrenamer.gui.main_window import MainWindow
 from pytestqt.qtbot import QtBot
 from collections import deque
+from collections.abc import Iterator
 from pathlib import Path
+from unittest.mock import patch, MagicMock
 
 from discogsrenamer.core.app_settings import AppSettings
 from discogsrenamer.core.settings_protocol import SettingsProtocol
 from discogsrenamer.core.models.release_data import ReleaseData
 from discogsrenamer.core.models.track_data import TrackData
+from discogsrenamer.core.auth.auth_manager import AuthManager
+from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
 from discogsrenamer.gui.widgets.filename_list_item import FilenameListItem
 from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
 
@@ -20,11 +24,30 @@ def app_settings() -> SettingsProtocol:
 
 
 @pytest.fixture
+def mock_auth_manager() -> MagicMock:
+    auth = MagicMock(spec_set=AuthManager)
+    auth.get_token.return_value = "mock_token"
+    return auth
+
+
+# The GUI waits on the token dialog box unless successful authentication is simulated
+@pytest.fixture(autouse=True)
+def authenticated() -> Iterator[None]:
+    result = AuthenticationResult(AuthStatus.AUTHENTICATED, "test_user", "Signed in")
+    with (
+        patch.object(AuthManager, "verify_saved_token", return_value=result),
+        patch.object(AuthManager, "get_token", return_value="mock_token"),
+    ):
+        yield
+
+
+@pytest.fixture
 def main_window(
     qtbot: QtBot,
+    mock_auth_manager: MagicMock,
     app_settings: SettingsProtocol,
 ) -> MainWindow:
-    window = MainWindow(app_settings)
+    window = MainWindow(mock_auth_manager, app_settings)
     qtbot.add_widget(window)
     return window
 
@@ -96,18 +119,40 @@ def test_release_lineedit_rejects_invalid_inputs(
     assert not line_edit.hasAcceptableInput()
 
 
-# Ensure load release button is only enabled when valid text is entered
-def test_load_release_button_enabled_by_text(main_window: MainWindow) -> None:
-
-    line_edit = main_window.release_lineedit
+# Ensure load release button is only enabled when valid
+# text is entered and the user is authenticated
+@pytest.mark.parametrize(
+    ("text", "is_authenticated", "expected"),
+    [
+        ("[r12345]", True, True),
+        ("[r12345]", False, False),
+        ("invalid", True, False),
+        ("invalid", False, False),
+    ],
+    ids=[
+        "valid text, authenticated",
+        "valid text, unauthenticated",
+        "invalid text, authenticated",
+        "invalid text, unauthenticated",
+    ],
+)
+def test_load_release_button_enabled_by_text_and_valid_auth(
+    main_window: MainWindow,
+    mock_auth_manager: MagicMock,
+    text: str,
+    is_authenticated: bool,
+    expected: bool,
+):
+    mock_auth_manager.is_authenticated = is_authenticated
     button = main_window.load_release_button
 
     # Initially, the button should be disabled
     assert not button.isEnabled()
 
-    # Simulate valid input
-    line_edit.setText("[r12345]")
-    assert button.isEnabled()
+    # Simulate input
+    main_window.release_lineedit.setText(text)
+
+    assert button.isEnabled() is expected
 
 
 @pytest.mark.parametrize(

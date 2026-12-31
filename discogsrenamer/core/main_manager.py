@@ -2,11 +2,20 @@ from PyQt6 import QtCore, QtWidgets
 
 from discogsrenamer.core.app_settings import AppSettings
 from discogsrenamer.gui.main_window import MainWindow
+from discogsrenamer.core.auth.auth_manager import AuthManager
 from discogsrenamer.gui.widgets.filename_list_item import FilenameListItem
+from discogsrenamer.gui.dialogs.token_dialog import TokenDialog
 from discogsrenamer.gui.dialogs.settings_dialog import SettingsDialog
 from discogsrenamer.gui.dialogs.about_messagebox import AboutMessageBox
+from discogsrenamer.core.auth.auth_data_class import AuthStatus
 from discogsrenamer.core.discogs_manager import DiscogsManager
+from discogsrenamer.core.auth.auth_data_class import AuthenticationResult
 from discogsrenamer.core.models.track_data import TrackData
+from discogsrenamer.core.exceptions import (
+    AuthenticationError,
+    ReleaseNotFoundError,
+    DiscogsUnavailableError,
+)
 from discogsrenamer.gui.utils import open_folder_dialog
 
 from pathlib import Path
@@ -22,9 +31,10 @@ class MainManager(QtCore.QObject):
         super(MainManager, self).__init__()
         self._settings = AppSettings()
         self._settings_dialog = SettingsDialog(self._settings)
+        self._auth_manager = AuthManager()
         # Create the main GUI window
-        self._ui = MainWindow(self._settings)
-        self._discogs_manager = DiscogsManager()
+        self._ui = MainWindow(self._auth_manager, self._settings)
+        self._discogs_manager = DiscogsManager(self._auth_manager)
         self.parent_widget = parent
 
         # Connect signals and slots
@@ -49,9 +59,22 @@ class MainManager(QtCore.QObject):
         )
         self._ui.apply_button.pressed.connect(self._apply_new_names)
 
-        self._ui.settings_action.triggered.connect(lambda: self.open_settings_dialog())
+        result: AuthenticationResult = self._auth_manager.verify_saved_token()
 
-        self._ui.about_action.triggered.connect(lambda: self.open_about_messagebox())
+        if result.status in (AuthStatus.UNAUTHENTICATED, AuthStatus.REJECTED):
+            self.open_token_dialog()
+
+        self._ui.toolbar.authentication_action.triggered.connect(
+            lambda: self.open_token_dialog()
+        )
+
+        self._ui.toolbar.settings_action.triggered.connect(
+            lambda: self.open_settings_dialog()
+        )
+
+        self._ui.toolbar.about_action.triggered.connect(
+            lambda: self.open_about_messagebox()
+        )
 
     def extract_digits(self, release_id_string: str) -> int | None:
         digits_string = "".join(
@@ -62,10 +85,23 @@ class MainManager(QtCore.QObject):
     # Load the release from Discogs and populate the release list
     def _load_release(self) -> None:
         release_id = self.extract_digits(self._ui.release_lineedit.text())
-        release = None
-        if release_id:
+        if not release_id:
+            return
+
+        try:
             release = self._discogs_manager.get_release(release_id)
-        if release is not None:
+        except ReleaseNotFoundError:
+            self._update_release_tracklist_label(
+                f"Failed to fetch release {release_id} \n Check the code is correct"
+            )
+        except AuthenticationError as error:
+            self._update_release_tracklist_label("Discogs rejected your token")
+            self._auth_manager.invalidate(str(error))
+        except DiscogsUnavailableError as error:
+            self._update_release_tracklist_label(
+                f"Discogs couldn't be reached or returned an error \n Try again in a moment"
+            )
+        else:
             unformatted_release_artists = self._discogs_manager.get_release_artists(
                 release
             )
@@ -79,10 +115,9 @@ class MainManager(QtCore.QObject):
             )
             self._ui.update_release_artist_title_label(formatted_release_artists, title)
             self._ui.release_listwidget.populate(track_data_list)
-        else:
-            self._ui.release_listwidget.set_tracklist_label(
-                f"Failed to fetch release {release_id} \n Check the code is correct"
-            )
+
+    def _update_release_tracklist_label(self, message: str) -> None:
+        self._ui.release_listwidget.set_tracklist_label(message)
 
     # Use the standard open dialog box to get the file path of a folder
     def _show_open_dialog(self) -> None:
@@ -122,6 +157,9 @@ class MainManager(QtCore.QObject):
             if audio_file.is_file()
             and audio_file.suffix.lower() in audio_file_extensions
         ]
+
+    def open_token_dialog(self) -> None:
+        TokenDialog(self._auth_manager)
 
     def open_settings_dialog(self) -> None:
         self._settings_dialog.show()

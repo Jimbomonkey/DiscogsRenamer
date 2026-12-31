@@ -9,7 +9,7 @@ from discogsrenamer.core.main_manager import MainManager
 def main() -> None:
     application = QApplication(sys.argv)
 
-    main_manager = MainManager()
+    _ = MainManager()
 
     sys.exit(application.exec())
 
