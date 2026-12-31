@@ -1,5 +1,5 @@
 [project]
-name = "discogsrenamer"
+name = "trackrenamer"
 description = """
 A PyQt6-based desktop application that automates renaming audio files in a folder
 using tracklisting data from a selected Discogs release
@@ -27,7 +27,7 @@ line-length = 88
 target-version = ['py312']
 
 [tool.setuptools.dynamic]
-version = { attr = "discogsrenamer.version.version" }
+version = { attr = "trackrenamer.version.version" }
 
 [build-system]
 requires = ["setuptools>=61.0"]
@@ -35,10 +35,10 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["discogsrenamer*"]
+include = ["trackrenamer*"]
 
 [tool.uv]
 package = true
 
 [project.scripts]
-discogsrenamer = "discogsrenamer.main:main"
+trackrenamer = "trackrenamer.main:main"

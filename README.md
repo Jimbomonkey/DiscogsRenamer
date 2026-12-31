@@ -1,4 +1,4 @@
-# DiscogsRenamer
+# TrackRenamer
 
 A PyQt6-based desktop application that automates renaming audio files in a folder using tracklisting data from a selected Discogs release. 
 
@@ -19,24 +19,24 @@ It retrieves release tracklisting data, allows you to match tracks to files, and
 
 ### Windows
 
-1. Download the .exe from the Assets of the [latest release](https://github.com/Jimbomonkey/DiscogsRenamer/releases/latest)
+1. Download the .exe from the Assets of the [latest release](https://github.com/Jimbomonkey/TrackRenamer/releases/latest)
 
 2. Double‑click to run
 
 ### Linux (AppImage)
 
-1. Download the AppImage from the Assets of the [latest release](https://github.com/Jimbomonkey/DiscogsRenamer/releases/latest)
+1. Download the AppImage from the Assets of the [latest release](https://github.com/Jimbomonkey/TrackRenamer/releases/latest)
 
 2. Make it executable:
 
     ```bash
-    chmod +x DiscogsRenamer-*.AppImage
+    chmod +x TrackRenamer-*.AppImage
     ```
 
 3. Run it:
 
     ```bash
-    ./DiscogsRenamer-*.AppImage
+    ./TrackRenamer-*.AppImage
     ```
 
     If you see a message like
@@ -140,7 +140,7 @@ Note that PyInstaller uses different path separators for --add-data depending on
 * Windows: SRC;DEST
 
 ```bash
-uv run pyinstaller --noconfirm --name DiscogsRenamer --windowed --onefile --add-data="discogsrenamer/gui/icons:discogsrenamer/gui/icons" main.py
+uv run pyinstaller --noconfirm --name TrackRenamer --windowed --onefile --add-data="trackrenamer/gui/icons:trackrenamer/gui/icons" main.py
 ```
 
 This command produces a single executable in the dist/ directory.
