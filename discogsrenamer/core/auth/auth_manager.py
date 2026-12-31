@@ -25,6 +25,9 @@ class AuthManager(QtCore.QObject):
     def get_token(self):
         return self._token_manager.load_token()
 
+    def save_token(self, token: str) -> None:
+        self._token_manager.save_token(token)
+
     def verify_saved_token(self) -> AuthenticationResult:
         token = self.get_token()
         if token is None:
@@ -39,6 +42,10 @@ class AuthManager(QtCore.QObject):
     def _set_result(self, result: AuthenticationResult) -> None:
         self._authentication_result = result
         self.auth_changed.emit(result)
+
+    @property
+    def result(self) -> AuthenticationResult:
+        return self._authentication_result
 
     def invalidate(self, message: str) -> None:
         self._set_result(AuthenticationResult(AuthStatus.REJECTED, None, message))

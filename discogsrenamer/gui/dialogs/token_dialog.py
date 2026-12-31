@@ -1,16 +1,16 @@
 from discogsrenamer.gui.dialogs.token_dialog_gui import TokenDialogGui
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult
-from discogsrenamer.core.auth.token_manager import TokenManager
+from discogsrenamer.core.auth.auth_manager import AuthManager
 
 
 class TokenDialog:
 
-    def __init__(self, result: AuthenticationResult) -> None:
+    def __init__(self, auth_manager: AuthManager) -> None:
 
-        self._token_manager = TokenManager()
+        self._auth_manager = auth_manager
         self._ui = TokenDialogGui()
-        self._ui.token_lineedit.setText(self._token_manager.load_token())
-        self._ui.set_authentication_state(result)
+        self._ui.token_lineedit.setText(self._auth_manager.get_token())
+        self._ui.set_authentication_state(self._auth_manager.result)
+        self._auth_manager.auth_changed.connect(self._ui.set_authentication_state)
 
         self._init_connections()
 
@@ -24,6 +24,5 @@ class TokenDialog:
     # Save the token
     def _save_token(self) -> None:
         token = self._ui.token_lineedit.text()
-        self._token_manager.save_token(token)
-        result = self._token_manager.verify_token(token)
-        self._ui.set_authentication_state(result)
+        self._auth_manager.save_token(token)
+        self._auth_manager.verify_saved_token()

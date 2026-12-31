@@ -160,8 +160,8 @@ class MainManager(QtCore.QObject):
             and audio_file.suffix.lower() in audio_file_extensions
         ]
 
-    def open_token_dialog(self, result: AuthenticationResult) -> None:
-        _dialog = TokenDialog(result)
+    def open_token_dialog(self) -> None:
+        TokenDialog(self._auth_manager)
 
     def open_settings_dialog(self) -> None:
         self._settings_dialog.show()
