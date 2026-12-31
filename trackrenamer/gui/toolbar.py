@@ -2,9 +2,9 @@ from typing import Optional
 
 from PyQt6 import QtGui, QtWidgets
 
-from discogsrenamer.core.auth.auth_manager import AuthManager
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
-from discogsrenamer.gui.utils import resource_path
+from trackrenamer.core.auth.auth_manager import AuthManager
+from trackrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
+from trackrenamer.gui.utils import resource_path
 
 
 class Toolbar(QtWidgets.QToolBar):
@@ -23,7 +23,7 @@ class Toolbar(QtWidgets.QToolBar):
         # Create an Authentication action
         self.authentication_action = QtGui.QAction(
             QtGui.QIcon(
-                resource_path("discogsrenamer/gui/icons/user_unauthenticated.svg")
+                resource_path("trackrenamer/gui/icons/user_unauthenticated.svg")
             ),
             "Authenticate against your Discogs account",
             self,
@@ -31,14 +31,14 @@ class Toolbar(QtWidgets.QToolBar):
 
         # Create a Settings action
         self.settings_action = QtGui.QAction(
-            QtGui.QIcon(resource_path("discogsrenamer/gui/icons/settings.svg")),
+            QtGui.QIcon(resource_path("trackrenamer/gui/icons/settings.svg")),
             "Settings",
             self,
         )
 
         # Create an About action
         self.about_action = QtGui.QAction(
-            QtGui.QIcon(resource_path("discogsrenamer/gui/icons/about.svg")),
+            QtGui.QIcon(resource_path("trackrenamer/gui/icons/about.svg")),
             "About the application",
             self,
         )
@@ -83,11 +83,11 @@ class Toolbar(QtWidgets.QToolBar):
         authenticated_user = authentication_result.username
         if authenticated_user:
             icon = QtGui.QIcon(
-                resource_path("discogsrenamer/gui/icons/user_authenticated.svg")
+                resource_path("trackrenamer/gui/icons/user_authenticated.svg")
             )
         else:
             icon = QtGui.QIcon(
-                resource_path("discogsrenamer/gui/icons/user_unauthenticated.svg")
+                resource_path("trackrenamer/gui/icons/user_unauthenticated.svg")
             )
         self.user_name.setText(authenticated_user)
         self.authentication_action.setIcon(icon)

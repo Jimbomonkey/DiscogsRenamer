@@ -5,8 +5,8 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from discogsrenamer.core.filename_rules import get_invalid_filename_characters
-from discogsrenamer.core.models.track_data import TrackData
+from trackrenamer.core.filename_rules import get_invalid_filename_characters
+from trackrenamer.core.models.track_data import TrackData
 
 
 def open_folder_dialog(parent: QtWidgets.QWidget | None, initial_folder: str) -> str:

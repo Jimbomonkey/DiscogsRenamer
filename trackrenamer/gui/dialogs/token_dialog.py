@@ -1,5 +1,5 @@
-from discogsrenamer.gui.dialogs.token_dialog_gui import TokenDialogGui
-from discogsrenamer.core.auth.auth_manager import AuthManager
+from trackrenamer.gui.dialogs.token_dialog_gui import TokenDialogGui
+from trackrenamer.core.auth.auth_manager import AuthManager
 
 
 class TokenDialog:

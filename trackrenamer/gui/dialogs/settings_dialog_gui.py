@@ -1,10 +1,10 @@
 from PyQt6 import QtWidgets
 from pathlib import Path
 
-from discogsrenamer.gui.widgets.invalid_char_tableview import InvalidCharTableView
-from discogsrenamer.core.filename_rules import MAX_FILENAME_LENGTH
-from discogsrenamer.core.app_settings import DEFAULT_SETTINGS
-from discogsrenamer.gui.utils import open_folder_dialog
+from trackrenamer.gui.widgets.invalid_char_tableview import InvalidCharTableView
+from trackrenamer.core.filename_rules import MAX_FILENAME_LENGTH
+from trackrenamer.core.app_settings import DEFAULT_SETTINGS
+from trackrenamer.gui.utils import open_folder_dialog
 
 
 class SettingsDialogGui(QtWidgets.QDialog):

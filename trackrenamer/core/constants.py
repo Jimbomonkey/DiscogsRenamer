@@ -1,4 +1,4 @@
-from discogsrenamer.version import version as VERSION
+from trackrenamer.version import version as VERSION
 
 APP_NAME = "TrackRenamer"
 APP_VERSION = VERSION

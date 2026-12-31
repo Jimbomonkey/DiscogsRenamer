@@ -1,10 +1,10 @@
 import keyring
 import discogs_client
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
+from trackrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
 import requests
 from discogs_client.exceptions import DiscogsAPIError, HTTPError
 
-from discogsrenamer.core.constants import APP_NAME, APP_VERSION, TOKEN_KEY
+from trackrenamer.core.constants import APP_NAME, APP_VERSION, TOKEN_KEY
 
 
 class TokenManager:

@@ -8,14 +8,14 @@ from unittest.mock import patch, MagicMock
 from collections.abc import Iterator
 from discogs_client.exceptions import HTTPError
 
-from discogsrenamer.core.main_manager import MainManager
-from discogsrenamer.core.discogs_manager import DiscogsManager
-from discogsrenamer.core.models.release_data import ReleaseData
-from discogsrenamer.core.models.track_data import TrackData
-from discogsrenamer.core.auth.auth_manager import AuthManager
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
-from discogsrenamer.gui.widgets.tracklist import Tracklist
-from discogsrenamer.gui.widgets.list_item_widget import ListItemWidget
+from trackrenamer.core.main_manager import MainManager
+from trackrenamer.core.discogs_manager import DiscogsManager
+from trackrenamer.core.models.release_data import ReleaseData
+from trackrenamer.core.models.track_data import TrackData
+from trackrenamer.core.auth.auth_manager import AuthManager
+from trackrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
+from trackrenamer.gui.widgets.tracklist import Tracklist
+from trackrenamer.gui.widgets.list_item_widget import ListItemWidget
 
 from collections import deque
 
@@ -32,7 +32,7 @@ def discogs_manager(
     mock_auth_manager: MagicMock, mock_discogs_client: MagicMock
 ) -> Iterator[DiscogsManager]:
     with patch(
-        "discogsrenamer.core.discogs_manager.Client",
+        "trackrenamer.core.discogs_manager.Client",
         return_value=mock_discogs_client,
     ):
         yield DiscogsManager(mock_auth_manager)
@@ -121,7 +121,7 @@ def test_rename_files(
         "File already exists",
     ],
 )
-@patch("discogsrenamer.core.main_manager.QtWidgets.QMessageBox.critical")
+@patch("trackrenamer.core.main_manager.QtWidgets.QMessageBox.critical")
 def test_all_rename_errors(
     mock_critical_messagebox: QtWidgets.QMessageBox,
     qtbot: QtBot,

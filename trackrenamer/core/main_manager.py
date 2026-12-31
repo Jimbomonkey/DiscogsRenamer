@@ -1,22 +1,22 @@
 from PyQt6 import QtCore, QtWidgets
 
-from discogsrenamer.core.app_settings import AppSettings
-from discogsrenamer.gui.main_window import MainWindow
-from discogsrenamer.core.auth.auth_manager import AuthManager
-from discogsrenamer.gui.widgets.filename_list_item import FilenameListItem
-from discogsrenamer.gui.dialogs.token_dialog import TokenDialog
-from discogsrenamer.gui.dialogs.settings_dialog import SettingsDialog
-from discogsrenamer.gui.dialogs.about_messagebox import AboutMessageBox
-from discogsrenamer.core.auth.auth_data_class import AuthStatus
-from discogsrenamer.core.discogs_manager import DiscogsManager
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult
-from discogsrenamer.core.models.track_data import TrackData
-from discogsrenamer.core.exceptions import (
+from trackrenamer.core.app_settings import AppSettings
+from trackrenamer.gui.main_window import MainWindow
+from trackrenamer.core.auth.auth_manager import AuthManager
+from trackrenamer.gui.widgets.filename_list_item import FilenameListItem
+from trackrenamer.gui.dialogs.token_dialog import TokenDialog
+from trackrenamer.gui.dialogs.settings_dialog import SettingsDialog
+from trackrenamer.gui.dialogs.about_messagebox import AboutMessageBox
+from trackrenamer.core.auth.auth_data_class import AuthStatus
+from trackrenamer.core.discogs_manager import DiscogsManager
+from trackrenamer.core.auth.auth_data_class import AuthenticationResult
+from trackrenamer.core.models.track_data import TrackData
+from trackrenamer.core.exceptions import (
     AuthenticationError,
     ReleaseNotFoundError,
     DiscogsUnavailableError,
 )
-from discogsrenamer.gui.utils import open_folder_dialog
+from trackrenamer.gui.utils import open_folder_dialog
 
 from pathlib import Path
 import os

@@ -1,14 +1,14 @@
 from discogs_client import Client, Release, Track, Artist
 from discogs_client.exceptions import HTTPError
-from discogsrenamer.core.exceptions import AuthenticationError
+from trackrenamer.core.exceptions import AuthenticationError
 from requests.exceptions import RequestException
 
-from discogsrenamer.core.auth.auth_manager import AuthManager
-from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
-from discogsrenamer.core.models.release_data import ReleaseData
-from discogsrenamer.core.models.track_data import TrackData
-from discogsrenamer.core.constants import APP_NAME, APP_VERSION, GITHUB_URL
-from discogsrenamer.core.exceptions import (
+from trackrenamer.core.auth.auth_manager import AuthManager
+from trackrenamer.gui.widgets.release_list_item import ReleaseListItem
+from trackrenamer.core.models.release_data import ReleaseData
+from trackrenamer.core.models.track_data import TrackData
+from trackrenamer.core.constants import APP_NAME, APP_VERSION, GITHUB_URL
+from trackrenamer.core.exceptions import (
     AuthenticationError,
     ReleaseNotFoundError,
     DiscogsUnavailableError,

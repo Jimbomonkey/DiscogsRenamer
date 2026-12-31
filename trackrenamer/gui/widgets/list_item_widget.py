@@ -1,8 +1,8 @@
 from PyQt6 import QtWidgets, QtCore
 from typing import Optional
 
-from discogsrenamer.gui.utils import make_filename_validator
-from discogsrenamer.core.filename_rules import MAX_FILENAME_LENGTH
+from trackrenamer.gui.utils import make_filename_validator
+from trackrenamer.core.filename_rules import MAX_FILENAME_LENGTH
 
 
 class ListItemWidget(QtWidgets.QWidget):

@@ -1,8 +1,8 @@
-from discogsrenamer.core.settings_protocol import SettingsProtocol
-from discogsrenamer.gui.dialogs.settings_dialog_gui import SettingsDialogGui
+from trackrenamer.core.settings_protocol import SettingsProtocol
+from trackrenamer.gui.dialogs.settings_dialog_gui import SettingsDialogGui
 
-from discogsrenamer.gui.utils import make_filename_validator
-from discogsrenamer.core.app_settings import DEFAULT_SETTINGS
+from trackrenamer.gui.utils import make_filename_validator
+from trackrenamer.core.app_settings import DEFAULT_SETTINGS
 
 
 class SettingsDialog:

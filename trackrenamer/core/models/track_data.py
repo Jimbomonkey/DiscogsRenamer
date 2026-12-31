@@ -1,6 +1,6 @@
 from dataclasses import dataclass
 
-from discogsrenamer.core.models.release_data import ReleaseData
+from trackrenamer.core.models.release_data import ReleaseData
 
 
 @dataclass

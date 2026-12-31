@@ -1,6 +1,6 @@
 from PyQt6 import QtCore
-from discogsrenamer.core.auth.token_manager import TokenManager
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
+from trackrenamer.core.auth.token_manager import TokenManager
+from trackrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
 
 
 class AuthManager(QtCore.QObject):

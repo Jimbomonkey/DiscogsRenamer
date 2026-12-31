@@ -1,12 +1,12 @@
 from PyQt6 import QtWidgets, QtSvgWidgets, QtCore
 from typing import Optional
-from discogsrenamer.core.constants import (
+from trackrenamer.core.constants import (
     APP_NAME,
     APP_VERSION,
     COMPANY_NAME,
     GITHUB_URL,
 )
-from discogsrenamer.gui.utils import resource_path
+from trackrenamer.gui.utils import resource_path
 
 
 class AboutMessageBox(QtWidgets.QMessageBox):
@@ -43,7 +43,7 @@ class AboutMessageBox(QtWidgets.QMessageBox):
         )
 
         gplv3_logo = QtSvgWidgets.QSvgWidget(
-            resource_path("discogsrenamer/gui/icons/gplv3_logo.svg")
+            resource_path("trackrenamer/gui/icons/gplv3_logo.svg")
         )
         gplv3_logo.setFixedSize(QtCore.QSize(180, 88))
 

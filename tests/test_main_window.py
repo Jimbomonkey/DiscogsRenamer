@@ -1,19 +1,19 @@
-from discogsrenamer.core.main_manager import MainManager
-from discogsrenamer.gui.main_window import MainWindow
+from trackrenamer.core.main_manager import MainManager
+from trackrenamer.gui.main_window import MainWindow
 from pytestqt.qtbot import QtBot
 from collections import deque
 from collections.abc import Iterator
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
-from discogsrenamer.core.app_settings import AppSettings
-from discogsrenamer.core.settings_protocol import SettingsProtocol
-from discogsrenamer.core.models.release_data import ReleaseData
-from discogsrenamer.core.models.track_data import TrackData
-from discogsrenamer.core.auth.auth_manager import AuthManager
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
-from discogsrenamer.gui.widgets.filename_list_item import FilenameListItem
-from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
+from trackrenamer.core.app_settings import AppSettings
+from trackrenamer.core.settings_protocol import SettingsProtocol
+from trackrenamer.core.models.release_data import ReleaseData
+from trackrenamer.core.models.track_data import TrackData
+from trackrenamer.core.auth.auth_manager import AuthManager
+from trackrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
+from trackrenamer.gui.widgets.filename_list_item import FilenameListItem
+from trackrenamer.gui.widgets.release_list_item import ReleaseListItem
 
 import pytest
 

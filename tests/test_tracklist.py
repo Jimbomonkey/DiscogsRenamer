@@ -1,15 +1,15 @@
 import pytest
 from pytestqt.qtbot import QtBot
-from discogsrenamer.gui.widgets.tracklist import Tracklist
+from trackrenamer.gui.widgets.tracklist import Tracklist
 from collections import deque
 from typing import Callable
 
-from discogsrenamer.core.app_settings import AppSettings
-from discogsrenamer.core.settings_protocol import SettingsProtocol
-from discogsrenamer.gui.widgets.filename_list_item import FilenameListItem
-from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
-from discogsrenamer.core.models.track_data import TrackData
-from discogsrenamer.core.models.release_data import ReleaseData
+from trackrenamer.core.app_settings import AppSettings
+from trackrenamer.core.settings_protocol import SettingsProtocol
+from trackrenamer.gui.widgets.filename_list_item import FilenameListItem
+from trackrenamer.gui.widgets.release_list_item import ReleaseListItem
+from trackrenamer.core.models.track_data import TrackData
+from trackrenamer.core.models.release_data import ReleaseData
 
 
 @pytest.fixture

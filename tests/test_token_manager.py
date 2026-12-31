@@ -6,9 +6,9 @@ from collections.abc import Iterator
 
 from keyring.errors import PasswordDeleteError
 
-from discogsrenamer.core.constants import APP_NAME, TOKEN_KEY
-from discogsrenamer.core.auth.token_manager import TokenManager
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
+from trackrenamer.core.constants import APP_NAME, TOKEN_KEY
+from trackrenamer.core.auth.token_manager import TokenManager
+from trackrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
 from discogs_client.exceptions import HTTPError
 
 TEST_APP_NAME = f"{APP_NAME}-test"
@@ -16,9 +16,7 @@ TEST_APP_NAME = f"{APP_NAME}-test"
 
 @pytest.fixture
 def token_manager(monkeypatch: pytest.MonkeyPatch) -> TokenManager:
-    monkeypatch.setattr(
-        "discogsrenamer.core.auth.token_manager.APP_NAME", TEST_APP_NAME
-    )
+    monkeypatch.setattr("trackrenamer.core.auth.token_manager.APP_NAME", TEST_APP_NAME)
     return TokenManager()
 
 

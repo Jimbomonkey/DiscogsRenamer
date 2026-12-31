@@ -1,7 +1,7 @@
 from PyQt6 import QtWidgets, QtCore, QtGui
 
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
-from discogsrenamer.gui.utils import resource_path
+from trackrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
+from trackrenamer.gui.utils import resource_path
 
 
 class TokenDialogGui(QtWidgets.QDialog):
@@ -42,10 +42,10 @@ class TokenDialogGui(QtWidgets.QDialog):
         self.token_lineedit.textChanged.connect(self._save_button_enabled)
 
         green_tick_icon = QtGui.QIcon(
-            resource_path("discogsrenamer/gui/icons/green_tick.svg")
+            resource_path("trackrenamer/gui/icons/green_tick.svg")
         )
         red_cross_icon = QtGui.QIcon(
-            resource_path("discogsrenamer/gui/icons/red_cross.svg")
+            resource_path("trackrenamer/gui/icons/red_cross.svg")
         )
         icon_size = QtCore.QSize(16, 16)
         self._icon_label = QtWidgets.QLabel()

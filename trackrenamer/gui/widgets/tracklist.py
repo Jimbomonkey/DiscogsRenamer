@@ -6,13 +6,13 @@ from pathlib import Path
 import re
 import os
 
-from discogsrenamer.core.settings_protocol import SettingsProtocol
-from discogsrenamer.gui.widgets.list_item_widget import ListItemWidget
-from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
-from discogsrenamer.gui.widgets.filename_list_item import FilenameListItem
-from discogsrenamer.core.models.track_data import TrackData
-from discogsrenamer.gui.utils import format_filename, extract_file_extension
-from discogsrenamer.core.filename_rules import MAX_FILENAME_LENGTH
+from trackrenamer.core.settings_protocol import SettingsProtocol
+from trackrenamer.gui.widgets.list_item_widget import ListItemWidget
+from trackrenamer.gui.widgets.release_list_item import ReleaseListItem
+from trackrenamer.gui.widgets.filename_list_item import FilenameListItem
+from trackrenamer.core.models.track_data import TrackData
+from trackrenamer.gui.utils import format_filename, extract_file_extension
+from trackrenamer.core.filename_rules import MAX_FILENAME_LENGTH
 
 
 class Tracklist(QtWidgets.QListWidget):

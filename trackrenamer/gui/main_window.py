@@ -2,13 +2,13 @@ from PyQt6 import QtWidgets, QtGui, QtCore
 from typing import Optional
 from pathlib import Path
 
-from discogsrenamer.gui.toolbar import Toolbar
-from discogsrenamer.gui.widgets.tracklist import Tracklist
-from discogsrenamer.core.auth.auth_manager import AuthManager
-from discogsrenamer.core.settings_protocol import SettingsProtocol
+from trackrenamer.gui.toolbar import Toolbar
+from trackrenamer.gui.widgets.tracklist import Tracklist
+from trackrenamer.core.auth.auth_manager import AuthManager
+from trackrenamer.core.settings_protocol import SettingsProtocol
 
-from discogsrenamer.core.constants import APP_NAME
-from discogsrenamer.gui.utils import resource_path
+from trackrenamer.core.constants import APP_NAME
+from trackrenamer.gui.utils import resource_path
 
 
 class MainWindow(QtWidgets.QMainWindow):
@@ -30,7 +30,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.setWindowTitle(APP_NAME)
         self.setWindowIcon(
-            QtGui.QIcon(resource_path("discogsrenamer/gui/icons/disc.svg"))
+            QtGui.QIcon(resource_path("trackrenamer/gui/icons/disc.svg"))
         )
         self.toolbar = Toolbar(self._auth_manager)
 
@@ -59,7 +59,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.release_lineedit = QtWidgets.QLineEdit()
 
         self.clear_action = QtGui.QAction(
-            QtGui.QIcon(resource_path("discogsrenamer/gui/icons/clear.svg")),
+            QtGui.QIcon(resource_path("trackrenamer/gui/icons/clear.svg")),
             "Clear",
             self,
         )
