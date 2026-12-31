@@ -7,7 +7,7 @@ from discogsrenamer.core.auth.auth_manager import AuthManager
 from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
 from discogsrenamer.core.models.release_data import ReleaseData
 from discogsrenamer.core.models.track_data import TrackData
-from discogsrenamer.core.constants import APP_NAME, APP_VERSION
+from discogsrenamer.core.constants import APP_NAME, APP_VERSION, GITHUB_URL
 from discogsrenamer.core.exceptions import (
     AuthenticationError,
     ReleaseNotFoundError,
@@ -30,7 +30,7 @@ class DiscogsManager:
             raise AuthenticationError("No token found. Please set a valid token.")
         if self._client is None or token != self._client_token:
             self._client = Client(
-                f"{APP_NAME}/{APP_VERSION} +https://github.com/Jimbomonkey/DiscogsRenamer",
+                f"{APP_NAME}/{APP_VERSION} +{GITHUB_URL}",
                 user_token=token,
             )
             self._client_token = token

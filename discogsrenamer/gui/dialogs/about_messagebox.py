@@ -1,6 +1,11 @@
 from PyQt6 import QtWidgets, QtSvgWidgets, QtCore
 from typing import Optional
-from discogsrenamer.core.constants import APP_NAME, APP_VERSION, COMPANY_NAME
+from discogsrenamer.core.constants import (
+    APP_NAME,
+    APP_VERSION,
+    COMPANY_NAME,
+    GITHUB_URL,
+)
 from discogsrenamer.gui.utils import resource_path
 
 
@@ -24,7 +29,7 @@ class AboutMessageBox(QtWidgets.QMessageBox):
             f"<br><b><i>{COMPANY_NAME}</i>"
             f"<br>Version {APP_VERSION}<br></b>"
             "<br>I welcome your feedback.  If you have any suggestions, notice a mistake, or experience any technical problems, please get in touch via this project's GitHub page"
-            "<br><a href='https://github.com/Jimbomonkey/DiscogsRenamer'>https://github.com/Jimbomonkey/DiscogsRenamer</a><br>"
+            f"<br><a href='{GITHUB_URL}'>{GITHUB_URL}</a><br>"
             f"<br>Copyright \u00a9 2025-2026 {COMPANY_NAME}<br>"
             "<br>Button icons courtesy of <a href='https://uxwing.com'>UXWing</a><br>"
             "<br>Licensed under the GNU General Public License, version 3 (GPLv3). "
