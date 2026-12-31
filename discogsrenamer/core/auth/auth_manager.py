@@ -42,11 +42,3 @@ class AuthManager(QtCore.QObject):
 
     def invalidate(self, message: str) -> None:
         self._set_result(AuthenticationResult(AuthStatus.REJECTED, None, message))
-
-    @property
-    def user(self) -> str | None:
-        return self._user
-
-    def set_user(self, user: str | None) -> None:
-        self._user = user
-        self.auth_changed.emit(user)
