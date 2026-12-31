@@ -1,6 +1,6 @@
 from PyQt6 import QtWidgets, QtCore, QtGui
 
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult
+from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
 from discogsrenamer.gui.utils import resource_path
 
 
@@ -84,7 +84,7 @@ class TokenDialogGui(QtWidgets.QDialog):
 
     def set_authentication_state(self, result: AuthenticationResult) -> None:
         self._response_label.setText(result.message)
-        if result.status:
+        if result.status is AuthStatus.AUTHENTICATED:
             self._icon_label.setPixmap(self.green_tick_pixmap)
         else:
             self._icon_label.setPixmap(self.red_cross_pixmap)

@@ -61,13 +61,11 @@ class MainManager(QtCore.QObject):
 
         result: AuthenticationResult = self._auth_manager.verify_saved_token()
 
-        if result.status is AuthStatus.UNREACHABLE:
-            pass
-        elif result.status is not AuthStatus.AUTHENTICATED:
-            self.open_token_dialog(result)
+        if result.status in (AuthStatus.UNAUTHENTICATED, AuthStatus.REJECTED):
+            self.open_token_dialog()
 
         self._ui.toolbar.authentication_action.triggered.connect(
-            lambda: self.open_token_dialog(result)
+            lambda: self.open_token_dialog()
         )
 
         self._ui.toolbar.settings_action.triggered.connect(
