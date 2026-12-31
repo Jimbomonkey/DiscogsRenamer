@@ -11,9 +11,14 @@ from discogsrenamer.core.auth.token_manager import TokenManager
 from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
 from discogs_client.exceptions import HTTPError
 
+TEST_APP_NAME = f"{APP_NAME}-test"
+
 
 @pytest.fixture
-def token_manager() -> TokenManager:
+def token_manager(monkeypatch: pytest.MonkeyPatch) -> TokenManager:
+    monkeypatch.setattr(
+        "discogsrenamer.core.auth.token_manager.APP_NAME", TEST_APP_NAME
+    )
     return TokenManager()
 
 
@@ -26,16 +31,11 @@ def _delete_test_token(app_name: str) -> None:
 
 # Change the app name for the tests to avoid deleting my saved token
 @pytest.fixture
-def set_test_token_for_load(monkeypatch: pytest.MonkeyPatch) -> Iterator[str]:
-    test_app_name = f"{APP_NAME}-test"
-    monkeypatch.setattr(
-        "discogsrenamer.core.auth.token_manager.APP_NAME", test_app_name
-    )
-
+def set_test_token_for_load() -> Iterator[str]:
     test_token = "test_token_abc_123"
-    keyring.set_password(test_app_name, TOKEN_KEY, test_token)
+    keyring.set_password(TEST_APP_NAME, TOKEN_KEY, test_token)
     yield test_token
-    _delete_test_token(test_app_name)
+    _delete_test_token(TEST_APP_NAME)
 
 
 def test_load_token_returns_correct_value(
@@ -45,8 +45,7 @@ def test_load_token_returns_correct_value(
 
 
 def test_load_token_returns_none_if_missing(token_manager: TokenManager) -> None:
-    test_app_name = f"{APP_NAME}-test"
-    _delete_test_token(test_app_name)
+    _delete_test_token(TEST_APP_NAME)
     assert token_manager.load_token() is None
 
 
@@ -54,14 +53,14 @@ def test_load_token_returns_none_if_missing(token_manager: TokenManager) -> None
 def set_test_token_for_save() -> Iterator[str]:
     test_token = "test_token_abc_123"
     yield test_token  # Pass token to the test
-    _delete_test_token()
+    _delete_test_token(TEST_APP_NAME)
 
 
 def test_save_token_stores_value(
     token_manager: TokenManager, set_test_token_for_save: str
 ):
     token_manager.save_token(set_test_token_for_save)
-    assert set_test_token_for_save == keyring.get_password(APP_NAME, TOKEN_KEY)
+    assert set_test_token_for_save == keyring.get_password(TEST_APP_NAME, TOKEN_KEY)
 
 
 @pytest.mark.parametrize(
