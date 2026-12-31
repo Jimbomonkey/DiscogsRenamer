@@ -43,7 +43,7 @@ class AboutMessageBox(QtWidgets.QMessageBox):
         )
 
         gplv3_logo = QtSvgWidgets.QSvgWidget(
-            resource_path("discogsrenamer/gui/icons/gplv3_logo.svg")
+            resource_path("trackrenamer/gui/icons/gplv3_logo.svg")
         )
         gplv3_logo.setFixedSize(QtCore.QSize(180, 88))
 
