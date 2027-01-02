@@ -6,7 +6,7 @@ from trackrenamer.core.auth.auth_manager import AuthManager
 from trackrenamer.gui.widgets.filename_list_item import FilenameListItem
 from trackrenamer.gui.dialogs.token_dialog import TokenDialog
 from trackrenamer.gui.dialogs.settings_dialog import SettingsDialog
-from trackrenamer.gui.dialogs.about_messagebox import AboutMessageBox
+from trackrenamer.gui.dialogs.about_dialog import AboutDialog
 from trackrenamer.core.auth.auth_data_class import AuthStatus
 from trackrenamer.core.discogs_manager import DiscogsManager
 from trackrenamer.core.auth.auth_data_class import AuthenticationResult
@@ -169,8 +169,7 @@ class MainManager(QtCore.QObject):
         self._settings_dialog.show()
 
     def open_about_messagebox(self) -> None:
-        _messagebox = AboutMessageBox()
-        _messagebox.show()
+        AboutDialog()
 
     def open_misnumber_messagebox(self) -> None:
         QtWidgets.QMessageBox.warning(

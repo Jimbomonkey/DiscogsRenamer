@@ -1,4 +1,4 @@
-from PyQt6 import QtWidgets, QtSvgWidgets, QtCore
+from PyQt6 import QtWidgets, QtSvgWidgets, QtCore, QtGui
 from typing import Optional
 from trackrenamer.core.constants import (
     APP_NAME,
@@ -9,21 +9,29 @@ from trackrenamer.core.constants import (
 from trackrenamer.gui.utils import resource_path
 
 
-class AboutMessageBox(QtWidgets.QMessageBox):
+class AboutDialog(QtWidgets.QDialog):
 
     def __init__(self, parent: Optional[QtWidgets.QWidget] = None) -> None:
         super().__init__(parent)
 
         self._init_ui()
+        self.exec()
 
     def _init_ui(self) -> None:
 
         self.setWindowTitle(f"About {APP_NAME}")
-        self.setIcon(QtWidgets.QMessageBox.Icon.Information)
+
+        icon_label = QtWidgets.QLabel()
+        icon_label.setPixmap(
+            QtGui.QIcon(resource_path("trackrenamer/gui/icons/music_file.svg")).pixmap(
+                64, 64
+            )
+        )
 
         text_label = QtWidgets.QLabel()
         text_label.setWordWrap(True)
         text_label.setFixedWidth(500)
+        text_label.setOpenExternalLinks(True)
         text_label.setText(
             f"<b><font size=6>{APP_NAME}</font></b><br>"
             f"<br><b><i>{COMPANY_NAME}</i>"
@@ -43,24 +51,29 @@ class AboutMessageBox(QtWidgets.QMessageBox):
             "<a href='https://www.gnu.org/licenses/gpl-3.0.html'>https://www.gnu.org/licenses/gpl-3.0.html</a><br>"
         )
 
+        button = QtWidgets.QDialogButtonBox(
+            QtWidgets.QDialogButtonBox.StandardButton.Ok
+        )
+        button.accepted.connect(self.accept)
+
         gplv3_logo = QtSvgWidgets.QSvgWidget(
             resource_path("trackrenamer/gui/icons/gplv3_logo.svg")
         )
         gplv3_logo.setFixedSize(QtCore.QSize(180, 88))
 
-        contents_container = QtWidgets.QWidget()
-        vertical_layout = QtWidgets.QVBoxLayout(contents_container)
-        vertical_layout.addWidget(
-            text_label, alignment=QtCore.Qt.AlignmentFlag.AlignCenter
-        )
-        vertical_layout.addWidget(
+        content_layout = QtWidgets.QVBoxLayout()
+        content_layout.addWidget(text_label)
+        content_layout.addWidget(
             gplv3_logo, alignment=QtCore.Qt.AlignmentFlag.AlignLeft
         )
 
-        layout = self.layout()
-        layout.addWidget(contents_container, 0, 1)
+        horiontal_layout = QtWidgets.QHBoxLayout()
+        horiontal_layout.setSpacing(16)
+        horiontal_layout.addWidget(icon_label, 0, QtCore.Qt.AlignmentFlag.AlignTop)
+        horiontal_layout.addLayout(content_layout, 1)
 
-        self.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
+        vertical_layout = QtWidgets.QVBoxLayout()
+        vertical_layout.addLayout(horiontal_layout)
+        vertical_layout.addWidget(button)
 
-    def show(self) -> None:
-        self.exec()
+        self.setLayout(vertical_layout)
