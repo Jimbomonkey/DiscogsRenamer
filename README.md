@@ -4,6 +4,16 @@ A PyQt6-based desktop application that automates renaming audio files in a folde
 
 It retrieves release tracklisting data, allows you to match tracks to files, and applies consistent filename rules through a clean GUI.
 
+The application needs a personal access token, linked to your Discogs account, to fetch tracklists from Discogs.
+
+1. Log in to Discogs and go to [Developer settings](https://www.discogs.com/settings/developers).
+2. Generate a personal access token and copy it.
+3. Paste it into TrackRenamer when asked.
+
+TrackRenamer doesn't keep its own copy of your token. It saves the token to your computer's keyring and loads it from there when needed. The token is only ever sent to Discogs, to fetch tracklists.
+
+Treat your token like a password, as it gives access to your Discogs account.  If you think someone else has seen it, generate a new one on the same page.
+
 This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs. 'Discogs' is a trademark of Zink Media, LLC.
 
 ![Main window](screenshots/main_window.png)
