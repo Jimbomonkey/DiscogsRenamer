@@ -30,7 +30,7 @@ class MainWindow(QtWidgets.QMainWindow):
 
         self.setWindowTitle(APP_NAME)
         self.setWindowIcon(
-            QtGui.QIcon(resource_path("trackrenamer/gui/icons/disc.svg"))
+            QtGui.QIcon(resource_path("trackrenamer/gui/icons/music_file.svg"))
         )
         self.toolbar = Toolbar(self._auth_manager)
 
