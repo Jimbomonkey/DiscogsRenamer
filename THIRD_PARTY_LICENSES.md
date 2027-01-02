@@ -49,3 +49,15 @@ OF SUCH DAMAGE.
 The views and conclusions contained in the software and documentation are those
 of the authors and should not be interpreted as representing official policies,
 either expressed or implied, of Discogs.
+
+
+
+## Discogs API & Data
+
+This application fetches release and tracklist data from the Discogs API
+at runtime. No Discogs data is distributed with this application.
+
+- Release and tracklist data: [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)
+- API access: [Discogs API Terms of Use](https://support.discogs.com/hc/en-us/articles/360009334593-API-Terms-of-Use)
+
+This application uses Discogs' API but is not affiliated with, sponsored or endorsed by Discogs. 'Discogs' is a trademark of Zink Media, LLC.

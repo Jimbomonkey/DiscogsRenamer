@@ -4,10 +4,10 @@ from pytestqt.qtbot import QtBot
 from pytest import fixture
 from unittest.mock import MagicMock
 
-from discogsrenamer.gui.toolbar import Toolbar
-from discogsrenamer.core.auth.auth_manager import AuthManager
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
-from discogsrenamer.gui.utils import resource_path
+from trackrenamer.gui.toolbar import Toolbar
+from trackrenamer.core.auth.auth_manager import AuthManager
+from trackrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
+from trackrenamer.gui.utils import resource_path
 
 
 @fixture
@@ -26,12 +26,12 @@ def test_set_user_authenticated_icon(
     ICON_SIZE = QtCore.QSize(128, 128)
 
     authenticated_icon = (
-        QtGui.QIcon(resource_path("discogsrenamer/gui/icons/user_authenticated.svg"))
+        QtGui.QIcon(resource_path("trackrenamer/gui/icons/user_authenticated.svg"))
         .pixmap(ICON_SIZE)
         .toImage()
     )
     unauthenticated_icon = (
-        QtGui.QIcon(resource_path("discogsrenamer/gui/icons/user_unauthenticated.svg"))
+        QtGui.QIcon(resource_path("trackrenamer/gui/icons/user_unauthenticated.svg"))
         .pixmap(ICON_SIZE)
         .toImage()
     )

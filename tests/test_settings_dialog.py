@@ -1,8 +1,8 @@
 from pytestqt.qtbot import QtBot
 from typing import Any
 
-from discogsrenamer.gui.dialogs.settings_dialog import SettingsDialog
-from discogsrenamer.core.app_settings import DEFAULT_SETTINGS
+from trackrenamer.gui.dialogs.settings_dialog import SettingsDialog
+from trackrenamer.core.app_settings import DEFAULT_SETTINGS
 
 
 class FakeSettings:

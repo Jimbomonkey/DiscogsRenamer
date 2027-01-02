@@ -3,9 +3,9 @@
 from pytest import fixture, mark
 from unittest.mock import MagicMock
 
-from discogsrenamer.core.auth.token_manager import TokenManager
-from discogsrenamer.core.auth.auth_manager import AuthManager
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
+from trackrenamer.core.auth.token_manager import TokenManager
+from trackrenamer.core.auth.auth_manager import AuthManager
+from trackrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
 
 
 @fixture

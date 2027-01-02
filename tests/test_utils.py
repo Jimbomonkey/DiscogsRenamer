@@ -1,7 +1,7 @@
-from discogsrenamer.gui.utils import extract_file_extension
-from discogsrenamer.gui.utils import format_filename
-from discogsrenamer.core.app_settings import DEFAULT_SETTINGS
-from discogsrenamer.core.models.track_data import TrackData
+from trackrenamer.gui.utils import extract_file_extension
+from trackrenamer.gui.utils import format_filename
+from trackrenamer.core.app_settings import DEFAULT_SETTINGS
+from trackrenamer.core.models.track_data import TrackData
 
 import pytest
 from unittest.mock import MagicMock

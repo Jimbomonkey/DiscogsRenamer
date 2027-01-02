@@ -68,11 +68,11 @@ jobs:
           uv run pyinstaller \
             --noconfirm \
             --clean \
-            --name DiscogsRenamer \
+            --name TrackRenamer \
             --windowed \
             --onedir \
-            --add-data="discogsrenamer/gui/icons:discogsrenamer/gui/icons" \
-            discogsrenamer/main.py
+            --add-data="trackrenamer/gui/icons:trackrenamer/gui/icons" \
+            trackrenamer/main.py
 
       - name: Prepare AppDir
         run: |
@@ -81,33 +81,33 @@ jobs:
           mkdir -p AppDir/usr/share/icons/hicolor/256x256/apps
 
           # Copy PyInstaller output
-          cp -r dist/DiscogsRenamer/* AppDir/usr/bin/
+          cp -r dist/TrackRenamer/* AppDir/usr/bin/
           
           # Create AppRun launcher
           cat > AppDir/AppRun << 'EOF'
           #!/bin/bash
           HERE="$(dirname "$(readlink -f "$0")")"
-          exec "$HERE/usr/bin/DiscogsRenamer"
+          exec "$HERE/usr/bin/TrackRenamer"
           EOF
           chmod +x AppDir/AppRun
 
           # Create .desktop file
-          cat > AppDir/usr/share/applications/DiscogsRenamer.desktop << 'EOF'
+          cat > AppDir/usr/share/applications/TrackRenamer.desktop << 'EOF'
           [Desktop Entry]
-          Name=DiscogsRenamer
+          Name=TrackRenamer
           Exec=AppRun
-          Icon=DiscogsRenamer
+          Icon=TrackRenamer
           Type=Application
           Categories=Utility;
           Terminal=false
           EOF
 
           # Copy .desktop file to AppDir root
-          cp AppDir/usr/share/applications/DiscogsRenamer.desktop AppDir/
+          cp AppDir/usr/share/applications/TrackRenamer.desktop AppDir/
 
           # Copy the application icon to the share folder and the AppDir root
-          cp discogsrenamer/gui/icons/DiscogsRenamer.png AppDir/usr/share/icons/hicolor/256x256/apps/DiscogsRenamer.png
-          cp discogsrenamer/gui/icons/DiscogsRenamer.png AppDir/DiscogsRenamer.png
+          cp trackrenamer/gui/icons/TrackRenamer.png AppDir/usr/share/icons/hicolor/256x256/apps/TrackRenamer.png
+          cp trackrenamer/gui/icons/TrackRenamer.png AppDir/TrackRenamer.png
 
       - name: Download appimagetool
         run: |
@@ -121,13 +121,13 @@ jobs:
       - name: Build AppImage
         run: |
           ./appimagetool-x86_64.AppImage AppDir/
-          mv DiscogsRenamer*.AppImage DiscogsRenamer-${{ steps.get_version.outputs.version }}-x86_64.AppImage
+          mv TrackRenamer*.AppImage TrackRenamer-${{ steps.get_version.outputs.version }}-x86_64.AppImage
 
       - name: Upload AppImage artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DiscogsRenamer-appimage
-          path: DiscogsRenamer-${{ steps.get_version.outputs.version }}-x86_64.AppImage
+          name: TrackRenamer-appimage
+          path: TrackRenamer-${{ steps.get_version.outputs.version }}-x86_64.AppImage
 
   build-windows:
     runs-on: windows-latest
@@ -157,21 +157,21 @@ jobs:
         shell: pwsh
         run: |
           uv run pyinstaller --noconfirm --clean `
-            --name DiscogsRenamer `
+            --name TrackRenamer `
             --windowed `
             --onefile `
-            --add-data "discogsrenamer/gui/icons;discogsrenamer/gui/icons" `
-            discogsrenamer/main.py
+            --add-data "trackrenamer/gui/icons;trackrenamer/gui/icons" `
+            trackrenamer/main.py
 
       - name: Rename Windows Executable
         shell: pwsh
-        run: Move-Item "dist\DiscogsRenamer.exe" "dist\DiscogsRenamer-${{ steps.get_version.outputs.version }}.exe"
+        run: Move-Item "dist\TrackRenamer.exe" "dist\TrackRenamer-${{ steps.get_version.outputs.version }}.exe"
 
       - name: Upload Windows artifact
         uses: actions/upload-artifact@v4
         with:
-          name: DiscogsRenamer-windows
-          path: dist\DiscogsRenamer-${{ steps.get_version.outputs.version }}.exe
+          name: TrackRenamer-windows
+          path: dist\TrackRenamer-${{ steps.get_version.outputs.version }}.exe
 
   publish-assets:
     needs: [build-appimage, build-windows]
@@ -184,19 +184,19 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: DiscogsRenamer-appimage
+          name: TrackRenamer-appimage
           path: linux
 
       - uses: actions/download-artifact@v4
         with:
-          name: DiscogsRenamer-windows
+          name: TrackRenamer-windows
           path: windows
 
       - uses: softprops/action-gh-release@v2
         with:
           files: |
-            windows/DiscogsRenamer-${{ steps.get_version.outputs.version }}.exe
-            linux/DiscogsRenamer-${{ steps.get_version.outputs.version }}-x86_64.AppImage
+            windows/TrackRenamer-${{ steps.get_version.outputs.version }}.exe
+            linux/TrackRenamer-${{ steps.get_version.outputs.version }}-x86_64.AppImage
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

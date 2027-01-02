@@ -1,11 +1,11 @@
 import pytest
 from unittest.mock import patch, MagicMock
 from tests.helpers import make_mock_artist
-from discogsrenamer.core.discogs_manager import DiscogsManager
-from discogsrenamer.core.auth.auth_manager import AuthManager
+from trackrenamer.core.discogs_manager import DiscogsManager
+from trackrenamer.core.auth.auth_manager import AuthManager
 from discogs_client import Release, Track, Artist
 from discogs_client.exceptions import HTTPError
-from discogsrenamer.core.exceptions import (
+from trackrenamer.core.exceptions import (
     AuthenticationError,
     ReleaseNotFoundError,
     DiscogsUnavailableError,
@@ -26,7 +26,7 @@ def discogs_manager(
     mock_auth_manager: MagicMock, mock_discogs_client: MagicMock
 ) -> Iterator[DiscogsManager]:
     with patch(
-        "discogsrenamer.core.discogs_manager.Client",
+        "trackrenamer.core.discogs_manager.Client",
         return_value=mock_discogs_client,
     ):
         yield DiscogsManager(mock_auth_manager)
@@ -99,6 +99,12 @@ def test_get_release_title(mock_discogs_release: Release) -> None:
     discogs_manager = DiscogsManager()
     title = discogs_manager.get_release_title(mock_discogs_release)
     assert title == "Mock & Test"
+
+
+def test_get_release_url(mock_discogs_release: Release) -> None:
+    discogs_manager = DiscogsManager()
+    url = discogs_manager.get_release_url(mock_discogs_release)
+    assert url == "https://test.release.url"
 
 
 @pytest.mark.parametrize(

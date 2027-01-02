@@ -1,4 +1,4 @@
-from discogsrenamer.gui.dialogs.token_dialog_gui import TokenDialogGui
+from trackrenamer.gui.dialogs.token_dialog_gui import TokenDialogGui
 from pytestqt.qtbot import QtBot
 
 import pytest

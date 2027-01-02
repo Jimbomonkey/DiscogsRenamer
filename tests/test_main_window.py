@@ -1,19 +1,19 @@
-from discogsrenamer.core.main_manager import MainManager
-from discogsrenamer.gui.main_window import MainWindow
+from trackrenamer.core.main_manager import MainManager
+from trackrenamer.gui.main_window import MainWindow
 from pytestqt.qtbot import QtBot
 from collections import deque
 from collections.abc import Iterator
 from pathlib import Path
 from unittest.mock import patch, MagicMock
 
-from discogsrenamer.core.app_settings import AppSettings
-from discogsrenamer.core.settings_protocol import SettingsProtocol
-from discogsrenamer.core.models.release_data import ReleaseData
-from discogsrenamer.core.models.track_data import TrackData
-from discogsrenamer.core.auth.auth_manager import AuthManager
-from discogsrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
-from discogsrenamer.gui.widgets.filename_list_item import FilenameListItem
-from discogsrenamer.gui.widgets.release_list_item import ReleaseListItem
+from trackrenamer.core.app_settings import AppSettings
+from trackrenamer.core.settings_protocol import SettingsProtocol
+from trackrenamer.core.models.release_data import ReleaseData
+from trackrenamer.core.models.track_data import TrackData
+from trackrenamer.core.auth.auth_manager import AuthManager
+from trackrenamer.core.auth.auth_data_class import AuthenticationResult, AuthStatus
+from trackrenamer.gui.widgets.filename_list_item import FilenameListItem
+from trackrenamer.gui.widgets.release_list_item import ReleaseListItem
 
 import pytest
 
@@ -294,3 +294,20 @@ def test_get_folder_path(main_window: MainWindow) -> None:
     folder_path = main_window.get_folder_path()
     assert isinstance(folder_path, Path)
     assert folder_path == Path(test_folder_path)
+
+
+def test_release_url_label_populates(main_window: MainWindow) -> None:
+    release_url_label = main_window.release_url_label
+    test_url = "https://test.discogs.url"
+
+    # The label should initially be empty
+    assert release_url_label.text() == ""
+
+    main_window.set_release_url_label(test_url)
+    assert (
+        release_url_label.text()
+        == f"Release page <a href='{test_url}'>{test_url}</a>. Data provided by Discogs"
+    )
+
+    main_window.set_release_url_label("")
+    assert release_url_label.text() == ""

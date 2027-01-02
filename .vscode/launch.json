@@ -8,7 +8,7 @@
       "name": "Python Debugger: main.py",
       "type": "debugpy",
       "request": "launch",
-      "program": "discogsrenamer/main.py",
+      "program": "trackrenamer/main.py",
       "console": "integratedTerminal"
     }
   ]
