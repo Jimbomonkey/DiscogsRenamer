@@ -305,7 +305,8 @@ def test_release_url_label_populates(main_window: MainWindow) -> None:
 
     main_window.set_release_url_label(test_url)
     assert (
-        release_url_label.text() == f"Release page {test_url}. Data provided by Discogs"
+        release_url_label.text()
+        == f"Release page <a href='{test_url}'>{test_url}</a>. Data provided by Discogs"
     )
 
     main_window.set_release_url_label("")
