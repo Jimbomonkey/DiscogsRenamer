@@ -128,6 +128,7 @@ class MainWindow(QtWidgets.QMainWindow):
         self.folder_listwidget = Tracklist(editable=True, settings=self._settings)
 
         self.release_url_label = QtWidgets.QLabel()
+        self.release_url_label.setOpenExternalLinks(True)
 
         release_layout = QtWidgets.QVBoxLayout()
         release_layout.addWidget(release_label)
@@ -209,7 +210,7 @@ class MainWindow(QtWidgets.QMainWindow):
     def set_release_url_label(self, url: str) -> None:
         if url:
             self.release_url_label.setText(
-                f"Release page {url}. Data provided by Discogs"
+                f"Release page <a href='{url}'>{url}</a>. Data provided by Discogs"
             )
         else:
             self.release_url_label.setText("")
