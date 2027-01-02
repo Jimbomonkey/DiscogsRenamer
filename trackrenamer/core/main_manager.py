@@ -84,6 +84,8 @@ class MainManager(QtCore.QObject):
 
     # Load the release from Discogs and populate the release list
     def _load_release(self) -> None:
+        # Clear the url label before attempting a fresh load
+        self._ui.set_release_url_label("")
         release_id = self.extract_digits(self._ui.release_lineedit.text())
         if not release_id:
             return
@@ -113,7 +115,9 @@ class MainManager(QtCore.QObject):
             track_data_list = self._discogs_manager.get_track_artists_and_titles(
                 release, tracklist
             )
+            url = self._discogs_manager.get_release_url(release)
             self._ui.update_release_artist_title_label(formatted_release_artists, title)
+            self._ui.set_release_url_label(url)
             self._ui.release_listwidget.populate(track_data_list)
 
     def _update_release_tracklist_label(self, message: str) -> None:

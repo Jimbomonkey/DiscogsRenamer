@@ -66,6 +66,9 @@ class DiscogsManager:
     def get_release_title(self, release: Release) -> str:
         return release.title
 
+    def get_release_url(self, release: Release) -> str:
+        return release.url
+
     def get_tracklist(self, release: Release) -> list[Track]:
         return list(release.tracklist)
 

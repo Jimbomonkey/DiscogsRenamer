@@ -25,6 +25,7 @@ def mock_discogs_release(mock_discogs_artist: MagicMock) -> MagicMock:
         make_track("2", title="Track Two"),
         make_track("3", title="Track Three"),
     ]
+    mock_release.url = "https://test.release.url"
     return mock_release
 
 

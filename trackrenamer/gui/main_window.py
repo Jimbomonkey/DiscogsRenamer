@@ -127,6 +127,8 @@ class MainWindow(QtWidgets.QMainWindow):
         self.release_listwidget = Tracklist(editable=False, settings=self._settings)
         self.folder_listwidget = Tracklist(editable=True, settings=self._settings)
 
+        self.release_url_label = QtWidgets.QLabel()
+
         release_layout = QtWidgets.QVBoxLayout()
         release_layout.addWidget(release_label)
         release_layout.addLayout(release_entry_layout)
@@ -147,6 +149,7 @@ class MainWindow(QtWidgets.QMainWindow):
         vertical_layout = QtWidgets.QVBoxLayout()
         vertical_layout.addWidget(self.toolbar)
         vertical_layout.addLayout(listwidget_layout)
+        vertical_layout.addWidget(self.release_url_label)
 
         # Set the listwidget layout as the layout for the window
         central_widget = QtWidgets.QWidget(self)
@@ -202,6 +205,14 @@ class MainWindow(QtWidgets.QMainWindow):
 
     def update_folder_name_label(self, folder_name: str) -> None:
         self.folder_name_label.setText(folder_name)
+
+    def set_release_url_label(self, url: str) -> None:
+        if url:
+            self.release_url_label.setText(
+                f"Release page {url}. Data provided by Discogs"
+            )
+        else:
+            self.release_url_label.setText("")
 
     def set_folder_path_label(self, folder_path: str) -> None:
         self.folder_entry_label.setText(folder_path)

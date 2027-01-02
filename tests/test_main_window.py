@@ -294,3 +294,19 @@ def test_get_folder_path(main_window: MainWindow) -> None:
     folder_path = main_window.get_folder_path()
     assert isinstance(folder_path, Path)
     assert folder_path == Path(test_folder_path)
+
+
+def test_release_url_label_populates(main_window: MainWindow) -> None:
+    release_url_label = main_window.release_url_label
+    test_url = "https://test.discogs.url"
+
+    # The label should initially be empty
+    assert release_url_label.text() == ""
+
+    main_window.set_release_url_label(test_url)
+    assert (
+        release_url_label.text() == f"Release page {test_url}. Data provided by Discogs"
+    )
+
+    main_window.set_release_url_label("")
+    assert release_url_label.text() == ""

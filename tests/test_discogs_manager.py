@@ -101,6 +101,12 @@ def test_get_release_title(mock_discogs_release: Release) -> None:
     assert title == "Mock & Test"
 
 
+def test_get_release_url(mock_discogs_release: Release) -> None:
+    discogs_manager = DiscogsManager()
+    url = discogs_manager.get_release_url(mock_discogs_release)
+    assert url == "https://test.release.url"
+
+
 @pytest.mark.parametrize(
     ("mock_artists", "expected_artist_strings"),
     [
